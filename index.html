@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UTR Sketch · Maschi</title>
+<meta name="description" content="UTR Sketch Maschi · Configure your special tap (NPT, G, M, MF, UNC, UNF, Rc) and send it to UTR Tiberti for a quotation · Configurate il vostro maschio speciale (NPT, G, M, MF, UNC, UNF, Rc) e inviatelo a UTR Tiberti per un preventivo.">
+<meta name="apple-mobile-web-app-title" content="UTR Maschi">
+<meta name="theme-color" content="#11427A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<style>
+:root{--navy:#11427A;--navyd:#0B2E57;--ink:#0A0A0A;--paper:#FEFAFA;--grey:#E9ECF0;--grey2:#F5F6F8;--mid:#5A6472;--line:#D5DBE3}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"Avenir Next",Avenir,"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:500;-webkit-text-size-adjust:100%}
+body{line-height:1.35}
+.top{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:2px solid var(--navy)}
+.top img{height:32px;width:auto;display:block}
+.top .bar{width:2px;height:28px;background:var(--navy)}
+.top h1{font-size:14px;font-weight:800;margin:0;line-height:1.1}
+.mini-x{position:absolute;top:-10px;right:-10px;width:28px;height:28px;border-radius:50%;border:1px solid var(--navy);background:#fff;color:var(--navy);font-size:17px;font-weight:700;line-height:1;padding:0;cursor:pointer}   /* anteprima chiudibile (collaudo telefono 31 ott 2026) */
+.p.calc.ed .num{background:#fff;outline:1px solid var(--navy)}.p.calc.ed .num input{color:var(--ink,#0A0A0A)}
+.top .vt{font-style:normal;font-weight:700;font-size:10px;letter-spacing:.04em;color:#fff;background:var(--navy);padding:2px 5px;margin-left:4px;vertical-align:2px;white-space:nowrap}   /* versione sempre visibile in alto (richiesta utente 31 ott 2026) */
+.top h1 span{display:block;font-weight:500;font-size:11px;color:var(--mid);letter-spacing:.06em;margin-top:2px}
+.top .lang{margin-left:auto;display:flex;gap:4px}
+.top .lang button{font-weight:700;font-size:12px;line-height:1;letter-spacing:.08em;padding:7px 9px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.top .lang button.on{background:var(--navy);color:#fff}
+main{max-width:1240px;margin:0 auto;padding:16px}
+.claim{font-size:clamp(26px,5vw,44px);font-weight:800;line-height:.98;letter-spacing:-.02em;margin:6px 0 4px}
+.claim b{color:var(--navy);font-weight:800}
+.lead{color:var(--mid);font-size:14px;margin:0 0 18px;max-width:760px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:18px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}   /* minmax(0,…): un materiale o un riferimento lungo non allarga più la pagina sul telefono (collaudo stress 13 ott 2026) */
+#prev-t{min-width:0;overflow-wrap:anywhere}.mat-btn{min-width:0;max-width:100%}.mat-btn .nm{min-width:0;overflow-wrap:anywhere}.form>div{min-width:0}
+.grid>section.stick{position:sticky;top:8px}   /* due colonne (iPad orizzontale, PC): il disegno resta fermo, scorre solo il pannello di destra (richiesta utente 11 ott 2026) */
+.card{background:#fff;border:1px solid var(--line)}
+.card h2{font-size:11px;letter-spacing:.14em;font-weight:700;color:var(--navy);margin:0;padding:10px 14px;border-bottom:1px solid var(--line)}
+.stage{position:relative;background:#fff}
+.stage svg{display:block;width:100%;height:auto}
+.stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;pointer-events:none}
+.stage.pen canvas{cursor:crosshair;pointer-events:auto}
+.tools{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-top:1px solid var(--line);align-items:center}
+.tools .sp{flex:1}
+@media (max-width:600px){.tools button{flex:1 1 44%}.tools .sp{display:none}}
+button.b{font-weight:700;font-size:12px;line-height:1;letter-spacing:.06em;padding:9px 12px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+button.b.on,button.b.pri{background:var(--navy);color:#fff}
+button.b:disabled{opacity:.45;cursor:default}
+.tool-sel{display:flex;gap:6px;padding:10px 14px}
+.tool-sel button{flex:1}
+.std-sel{padding:0 14px 10px;border-bottom:1px solid var(--line)}
+.unit-sel{display:flex;align-items:center;gap:6px;padding:0 14px 10px}
+.unit-sel span{font-size:11px;letter-spacing:.08em;color:var(--mid);font-weight:700;margin-right:auto}
+.unit-sel button{padding:7px 12px}
+.dvq{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:10px 0 6px}.dvq span{flex-basis:100%;font-size:11px;letter-spacing:.08em;color:var(--mid);font-weight:700}.dvq button{padding:7px 12px}   /* coda di rondine: si scrive L2 oppure il Ø collo */
+.shape-sel{padding:0 14px 10px}.shape-sel label{font-size:11px;letter-spacing:.08em;color:var(--mid);font-weight:700;display:block;margin-bottom:3px}.shape-sel select{width:100%;border:1px solid var(--line);padding:8px;font-weight:600;font-size:13px;color:var(--ink);background:#fff}
+.shape-hint{display:none;margin:6px 0 0;padding:8px 10px;font-size:12.5px;background:var(--grey2);border-left:3px solid var(--navy)}.shape-hint.on{display:block}
+#f_shape option:disabled{color:#B5BCC6}
+.shape-x{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.shape-x.on{display:grid}.shape-x>div{min-width:0}.shape-x label{font-size:11px;letter-spacing:.08em;color:var(--mid);font-weight:700;display:block;margin-bottom:3px}
+@media (max-width:480px){.shape-x{grid-template-columns:minmax(0,1fr)}}   /* fresa a T: cava, dentatura, spigoli (richiesta utente 31 ott 2026) */   /* ALTRA FORMA (richiesta utente 30 ott 2026) */   /* MM / INCH (richiesta utente 30 ott 2026) */
+.coolp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:end;margin:-10px 14px 10px;padding:9px 0 0;border-top:1px solid var(--grey)}
+.coolp>div{min-width:0}
+.coolp label{font-size:11px;letter-spacing:.08em;color:var(--mid);font-weight:700;display:block}
+.coolp select,#f_material{width:100%;border:1px solid var(--line);padding:8px;font-size:14px;font-weight:500;color:var(--ink);background:#fff;margin-top:3px;min-height:36px}
+.coolp .mat-list{left:auto;right:0}   /* sotto Z (richiesta utente 30 ott 2026): materiale fresa | refrigerante, gambo | materiale da lavorare; la lista dei materiali si apre verso sinistra e non esce dalla pagina */
+@media (max-width:480px){.coolp{grid-template-columns:minmax(0,1fr)}.coolp .mat-list{left:0;right:auto;width:100%}}
+.std-sel label{font-size:11px;letter-spacing:.08em;color:var(--mid);font-weight:700;display:block;margin-bottom:3px}
+.std-sel select{width:100%;border:1px solid var(--line);padding:8px;font-weight:600;font-size:13px;color:var(--ink);background:#fff}
+.std-none{display:none;margin:6px 0 0;font-size:12.5px;color:#B3261E;font-weight:600}.std-none.std-ok{color:#11427A}
+#std-q{width:100%;box-sizing:border-box;border:1px solid var(--line);padding:7px 8px;margin:0 0 6px;font:inherit;font-size:13px;color:var(--ink);background:#fff}
+.params{padding:6px 14px 10px}
+.p{display:grid;grid-template-columns:30px minmax(0,1fr) 82px;gap:4px 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--grey)}
+.p:last-child{border-bottom:0}
+.p .sym{font-weight:800;font-size:14px}
+.p .lab{grid-column:2/4;font-size:12px;color:var(--mid);margin-top:-3px}
+.p .lab b{color:var(--ink);font-weight:600}
+.p .lab .std{color:var(--navy);font-weight:700;cursor:pointer;text-decoration:underline dotted}
+.p input[type=range]{width:100%;accent-color:var(--navy);margin:0}
+.p .num{display:flex;align-items:center;border:1px solid var(--line);background:#fff}
+.p .num input{width:100%;border:0;padding:6px 4px 6px 8px;font-weight:600;font-size:14px;color:var(--ink);text-align:right;background:transparent;min-width:0}
+.p .num input:focus{outline:2px solid var(--navy);outline-offset:-2px}
+.p .num span{font-size:11px;color:var(--mid);padding:0 7px 0 0}
+.p.calc .num{background:var(--grey2)}
+.p.calc .num input{color:var(--mid)}
+.p.changed .sym,.p.changed .num input{color:var(--navy)}
+.warn{margin:8px 14px 12px;padding:9px 12px;font-size:12.5px;border-left:3px solid var(--navy);background:var(--grey2);display:none}
+.warn.on{display:block}
+.rig{margin:0 14px 12px;font-size:12.5px;color:var(--mid)}.rig b{color:var(--ink)}
+.prev{margin:0 14px 10px;padding:8px 12px;font-size:12.5px;background:var(--grey2);border-left:3px solid var(--navy);display:none;align-items:center;justify-content:space-between;gap:10px}.prev.on{display:flex}.prev .b{padding:7px 10px;flex:none}
+.form{padding:10px 14px 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.form label{font-size:11px;letter-spacing:.08em;color:var(--mid);font-weight:700;display:block}
+button,input,select,textarea{font-family:inherit}
+.form input,.form textarea{width:100%;border:1px solid var(--line);padding:8px;font-size:14px;font-weight:500;color:var(--ink);background:#fff;margin-top:3px}
+.form textarea{min-height:60px;resize:vertical}
+.form .full{grid-column:1/3}
+/* materiale: tendina con la tessera ISO 513 colorata (P blu, M giallo, K rosso, N verde, S arancio, H grigio, come nelle brochure) */
+.iso{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:3px;color:#fff;font-weight:800;font-size:12px;flex:none;letter-spacing:0}
+.iso.M{color:#0A0A0A}
+.mat{position:relative;margin-top:3px}
+.mat-btn{width:100%;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;padding:6px 8px;font-size:14px;font-weight:500;color:var(--ink);text-align:left;cursor:pointer;min-height:36px}
+.mat-btn .code{font-weight:700}
+.mat-btn .nm{color:var(--mid);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mat-btn .ar{margin-left:auto;color:var(--mid);font-size:11px}
+.mat-list{display:none;position:absolute;left:0;top:100%;z-index:35;width:max(100%,320px);max-height:300px;overflow:auto;background:#fff;border:1px solid var(--navy);box-shadow:0 10px 28px rgba(10,10,10,.16)}
+.mat-list.on{display:block}
+.mat-row:focus{outline:2px solid var(--navy);outline-offset:-2px}
+.mat-grp{display:flex;align-items:center;gap:8px;padding:7px 10px 4px;font-size:11px;letter-spacing:.08em;font-weight:700;color:var(--mid);border-top:1px solid var(--grey);background:var(--grey2)}
+.mat-grp:first-child{border-top:0}
+.mat-row{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;font-size:13px}
+.mat-row:hover,.mat-row.sel{background:#EEF3F9}
+.mat-row b{font-weight:700;white-space:nowrap}
+.mat-row span{color:var(--mid);font-size:12px}
+.mat-row .iso{width:18px;height:18px;font-size:11px}
+#f_material.hid{display:none}
+.send{padding:12px 14px 14px;display:flex;flex-wrap:wrap;gap:8px}
+.send button{flex:1 1 130px;padding:13px 10px}
+.hint{font-size:13px;color:var(--mid);padding:0 14px 12px;margin:0}
+.form h4{grid-column:1/3;margin:6px 0 0;font-size:11px;letter-spacing:.12em;color:var(--navy);font-weight:800;border-top:1px solid var(--grey);padding-top:8px}
+.form h4:first-child{border-top:0;padding-top:0;margin-top:0}
+.form select{width:100%;border:1px solid var(--line);padding:8px;font-size:14px;font-weight:500;color:var(--ink);background:#fff;margin-top:3px}
+.form .cnt{font-size:11px;color:var(--mid);text-align:right;margin-top:2px}
+.form .cnt.over{color:#B3261E;font-weight:700}
+.priv{font-size:12px;color:var(--mid);padding:0 14px 14px;margin:0}
+.priv button{font-weight:600;font-size:12px;border:0;background:none;color:var(--navy);text-decoration:underline;cursor:pointer;padding:0}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;z-index:45;background:var(--ink);color:#fff;padding:10px 12px 10px 16px;font-size:13px;font-weight:600;display:none;align-items:center;gap:12px;max-width:calc(100% - 32px);box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.toast.on{display:flex}
+.toast button{font-weight:700;font-size:12px;line-height:1;letter-spacing:.06em;padding:8px 10px;border:1px solid #fff;background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+.dlg{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:55;background:rgba(10,10,10,.55);padding:16px;overflow:auto}
+.dlg.on{display:flex;align-items:flex-start;justify-content:center}
+.dlg .card{max-width:560px;width:100%;padding:18px 20px 16px;border:2px solid var(--navy);margin:auto 0}
+.dlg h3{margin:0 0 10px;font-size:20px;font-weight:800}
+.dlg .chk{margin:0 0 12px;padding:9px 12px;font-size:13px;border-left:3px solid #B3261E;background:#FBEDEC}
+.dlg .chk.ok{border-left-color:var(--navy);background:var(--grey2)}
+.dlg ol{margin:0;padding:0;list-style:none}
+.dlg li{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--grey);font-size:14px}
+.dlg li>span{width:30px;height:30px;background:var(--navy);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.dlg li p{margin:2px 0 8px;color:var(--mid);font-size:13px}
+.dlg li .row{display:flex;flex-wrap:wrap;gap:6px}
+.dlg li .row button{flex:1 1 120px;padding:11px 8px}
+.dlg .addr{font-weight:800;color:var(--navy);user-select:all}
+.dlg .close{margin-top:12px;width:100%;padding:12px}
+.dlg .an p{margin:0 0 6px;font-size:14px;color:var(--mid)}
+.dlg .an button{display:block;width:100%;margin:8px 0 0;padding:12px;text-align:left;white-space:normal;line-height:1.35}   /* coda di rondine: come si misura l'angolo (3 nov 2026) */
+/* I MIEI DISEGNI (richiesta utente 30 ott 2026) */
+.mn-sub{margin:0 0 12px;color:var(--mid);font-size:13px}
+.mn-save{display:flex;gap:6px;padding-bottom:12px}
+.mn-save input{flex:1;min-width:0;border:1px solid var(--line);padding:8px;font-size:14px;font-weight:500;color:var(--ink);background:#fff}
+.mn-save button{flex:none;padding:9px 14px}
+.mn-list{list-style:none;margin:0;padding:0;max-height:min(52vh,420px);overflow:auto}
+.mn-list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--grey)}
+.mn-list li>div{flex:1;min-width:0}
+.mn-list b{display:block;font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.mn-list p{margin:2px 0 0;color:var(--mid);font-size:12px}
+.mn-list button{flex:none;padding:8px 10px}
+.mn-empty{color:var(--mid);font-size:13px;padding:10px 0;border-top:1px solid var(--grey);margin:0}
+@media (max-width:600px){.mn-save input{font-size:16px;min-height:44px}.mn-list li{flex-wrap:wrap}.mn-list li>div{flex:1 1 100%}.mn-list button{min-height:44px;flex:1 1 40%}}
+.mini{display:none;position:fixed;right:10px;bottom:10px;z-index:30;width:min(62vw,300px);background:#fff;border:2px solid var(--navy);box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer}
+.mini svg{display:block;width:100%;height:auto}
+.mini.on{display:block}
+@media (max-height:500px){.mini{display:none!important}}   /* finestra bassa (zoom 200 %): la miniatura copriva i campi */   /* anche al PC: compilando i dati in fondo il pezzo resta in vista (collaudo 6 ott 2026, sera) */
+@media (min-width:901px){.mini{width:400px}}
+@media (max-width:600px){input,select,textarea,.p .num input,.std-sel select,#std-q,.coolp select,.shape-sel select,#f_material,.form input,.form select,.form textarea,.mn-save input{font-size:16px}}   /* iOS: sotto i 16 px ingrandisce la pagina al tocco e non torna (collaudo 6 ott 2026, sera) */
+@media (max-width:600px){button.b,.top .lang button,.mat-btn,.form input,.form select,.std-sel select,.coolp select,#f_material,.shape-sel select{min-height:44px}.priv button{min-height:44px;padding:0 4px}.p .num{min-width:76px}input[type=range]{height:40px}.form label{font-size:12px}}   /* dita grosse: bersagli da 44 px (collaudo 6 ott 2026, sera) */
+@media (max-width:480px){.top h1 span{display:none}.form{grid-template-columns:minmax(0,1fr)}.form .full,.form h4{grid-column:1}}   /* telefono: una colonna, le tendine non si tagliano */
+.mini.hidef{display:none!important}
+@media (max-width:900px){.foot{padding-bottom:170px}}   /* la miniatura del pezzo copriva P.IVA e telefono (collaudo acquisti 13 ott 2026) */
+.p .num input.bad{outline:2px solid #B3261E;outline-offset:-2px}
+.foot{margin:26px 0 10px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--mid);display:flex;flex-wrap:wrap;gap:6px 18px}
+.foot b{color:var(--ink);font-weight:700}
+/* guida breve (prima apertura, poi dal pulsante GUIDA) e striscia di aggiornamento */
+.zb{display:none}@media (max-width:900px){.zb{display:inline-block}}
+.zoom{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;background:#fff;flex-direction:column}.zoom.on{display:flex}.zbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mid)}.zin{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}.zin svg{display:block;width:170vmax;height:auto}   /* telefono: foglio a tutto schermo, quote leggibili (collaudo 6 ott 2026, sera) */
+.tut{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;background:rgba(10,10,10,.55);padding:16px;overflow:auto}
+.tut.on{display:flex;align-items:flex-start;justify-content:center}
+.tut .card{max-width:540px;width:100%;padding:18px 20px 16px;border:2px solid var(--navy);margin:auto 0}   /* telefono girato: la guida scorre, il titolo non resta fuori */
+.tut h3{margin:0 0 4px;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.tut h3 b{color:var(--navy)}
+.tut-x{position:sticky;top:0;float:right;margin:-6px -8px 4px 8px;width:40px;height:40px;border:1px solid var(--navy);background:#fff;color:var(--navy);font-size:24px;font-weight:600;line-height:1;cursor:pointer;z-index:1}.tut-x:hover{background:var(--navy);color:#fff}
+@media (max-width:600px){.tut-x{width:44px;height:44px}}   /* X per chiudere la guida, sempre in vista anche scorrendo (richiesta utente 31 ott 2026) */
+.tut p.sub{margin:0 0 12px;color:var(--mid);font-size:13px}
+.tut ol{list-style:none;margin:0;padding:0}
+.tut li{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--grey);font-size:14px;line-height:1.35}
+.tut li span{width:30px;height:30px;background:var(--navy);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}
+.tut li b{display:block;font-weight:700}
+.tut .ok{margin-top:14px;width:100%;padding:13px}
+.top .lang button.help{letter-spacing:.06em}
+@media (max-width:360px){.top{gap:8px;padding:10px 10px}.top img{height:26px}.top .bar{display:none}.top .lang button{padding:7px 6px;letter-spacing:.04em}}   /* 320 px (iPhone SE 1ª gen.): il pulsante IT usciva dallo schermo (collaudo stress 13 ott 2026) */
+.upd{display:none;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--navy);color:#fff;padding:10px 16px;font-size:13px;font-weight:600;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap}
+.upd.on{display:flex}
+.upd button{font-weight:700;font-size:12px;line-height:1;letter-spacing:.06em;padding:8px 12px;border:1px solid #fff;background:#fff;color:var(--navy);cursor:pointer}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  html,body{background:#fff}
+  .top,.claim,.lead,aside,.tools,.foot,.card h2,.mini,.toast,.dlg,.upd,.tut,#pen,.zoom{display:none!important}   /* Cmd+P sulla pagina: la tela del disegno a mano copriva il foglio (PDF bianco); i tratti vanno nel foglio come SVG */
+  main{max-width:none;padding:0;margin:0}
+  .grid{display:block}
+  .card{border:0;padding:0!important;margin:0!important}
+  html,body{margin:0!important;padding:0!important}
+  .stage{position:absolute!important;left:0!important;top:0!important;width:297mm;height:209.9mm;overflow:hidden;background:#fff;max-width:none!important;margin:0!important}
+  .stage svg{width:297mm;height:209.9mm}   /* un filo sotto i 297 x 210: Safari aggiungeva una pagina bianca (13 ott 2026) */
+  .grid>section{position:static!important}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <img id="logo" alt="UTR Tiberti" src="data:image/png;base64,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">
+  <div class="bar"></div>
+  <h1>UTR SKETCH <em class="vt" id="ver-top"></em><span data-t="sub">YOUR SPECIAL IS OUR STANDARD.</span></h1>
+  <div class="lang"><button class="help" onclick="showTut()" data-t="help">GUIDA</button><button id="lang-en" onclick="setLang('en')">EN</button><button id="lang-it" onclick="setLang('it')">IT</button></div>
+</header>
+<main>
+  <p class="claim"><span data-t="claim1"></span><br><b data-t="claim2"></b></p>
+  <p class="lead" data-t="lead"></p>
+
+  <div class="grid">
+    <section class="card">
+      <h2 data-t="h_draw"></h2>
+      <div class="stage" id="stage">
+        <svg id="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 297 210"></svg>
+        <canvas id="pen"></canvas>
+      </div>
+      <div class="tools">
+        <button class="b" id="b-mine" onclick="showMine()"></button>
+        <button class="b" id="b-pen" onclick="togglePen()"></button>
+        <button class="b" id="b-undo" onclick="undo()" data-t="undo" disabled></button>
+        <button class="b" id="b-redo" onclick="redoIt()" data-t="redo_b" disabled></button>
+        <button class="b" id="b-clear" onclick="clearStrokes()" data-t="clear" disabled></button>
+        <span class="sp"></span>
+        <button class="b" id="b-ghost" onclick="toggleGhost()"></button>
+        <button class="b" onclick="resetAll()" data-t="reset"></button>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h2 data-t="h_tool"></h2>
+        <div class="tool-sel">
+          <button class="b" id="t-dritto" onclick="setTool('dritto')" data-t="tool_dritto"></button>
+          <button class="b" id="t-elica" onclick="setTool('elica')" data-t="tool_elica"></button>
+        </div>
+        <div class="unit-sel"><span data-t="u_lab"></span><button class="b" id="u-mm" onclick="setUnit(0)">MM</button><button class="b" id="u-in" onclick="setUnit(1)">INCH</button></div>
+        <div class="std-sel"><label for="std" data-t="std_lab"></label><select id="std" onchange="setStd(this.value,1)"></select><p class="std-none std-ok" id="std-note" style="display:block"></p></div>
+        <div class="params" id="params"></div>
+        <div class="coolp">
+          <div><label for="f_drive" data-t="f_drive"></label><select id="f_drive" onchange="selChange()"></select></div>
+          <div><label for="f_cool" data-t="f_cool"></label><select id="f_cool" onchange="selChange()"></select></div>
+          <div><label for="f_teeth" data-t="f_teeth"></label><select id="f_teeth" onchange="selChange()"></select></div>
+          <div><label for="f_hole" data-t="f_hole"></label><select id="f_hole" onchange="selChange()"></select></div>
+          <div><label for="f_toolmat" data-t="f_toolmat"></label><select id="f_toolmat" onchange="selChange()"></select></div>
+          <div><label for="f_material" data-t="f_material"></label><input id="f_material" list="mat-dl" maxlength="80" style="margin-top:3px"><datalist id="mat-dl"></datalist></div>
+        </div>
+        <div class="warn" id="warn" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <h2 data-t="h_you"></h2>
+        <div class="form">
+          <h4 data-t="h_who"></h4>
+          <div><label for="f_name" data-t="f_name"></label><input id="f_name" autocomplete="name" maxlength="80"></div>
+          <div><label for="f_company" data-t="f_company"></label><input id="f_company" autocomplete="organization" maxlength="80"></div>
+          <div><label for="f_email" data-t="f_email"></label><input id="f_email" type="email" autocomplete="email" maxlength="120"></div>
+          <div><label for="f_phone" data-t="f_phone"></label><input id="f_phone" type="tel" autocomplete="tel" maxlength="40"></div>
+          <h4 data-t="h_req"></h4>
+          <div class="full"><label for="f_ref" data-t="f_ref"></label><input id="f_ref" maxlength="40"></div>
+          <div><label for="f_qty" data-t="f_qty"></label><input id="f_qty" inputmode="numeric" maxlength="30" placeholder="10 / 20 / 50"></div>
+          <div><label for="f_date" data-t="f_date"></label><input id="f_date" type="date"></div>
+          <div class="full"><label for="f_app" data-t="f_app"></label><input id="f_app" maxlength="120"></div>
+          <h4 data-t="h_spec"></h4>
+          <div class="full"><label for="f_tol" data-t="f_tol"></label><input id="f_tol" maxlength="120"></div>
+          <div class="full"><label for="f_coat" data-t="f_coat"></label><input id="f_coat" maxlength="60"></div>
+          <div class="full"><label for="f_note" data-t="f_note"></label><textarea id="f_note" maxlength="600"></textarea><div class="cnt" id="note-cnt"></div></div>
+        </div>
+        <div class="send">
+          <button class="b pri" onclick="showSend()" data-t="send"></button>
+          <button class="b" onclick="printSheet()" data-t="pdf"></button>
+          <button class="b" onclick="savePng()" data-t="png"></button>
+          <button class="b" id="b-copy" onclick="copyLink()" data-t="copy"></button>
+          <button class="b" onclick="newReq()" data-t="newreq"></button>
+        </div>
+        <p class="hint" data-t="send_hint"></p>
+        <p class="priv"><span data-t="priv"></span> <button onclick="forgetMe()" data-t="forget"></button></p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="foot">
+    <span><b>UTR TIBERTI SRL</b> · Via A. Bernocchi, 7 · 25069 Villa Carcina (BS) · <span data-t="country"></span> · P.IVA 01580320172</span>
+    <span>Tel. +39 030 8982261 · info@utr.it · utr.it</span>
+    <span>MADE IN ITALY</span>
+    <span id="ver"></span>
+  </div>
+</main>
+
+<div class="tut" id="tut" onclick="if(event.target===this)hideTut()"><div class="card" role="dialog" aria-modal="true" aria-label="UTR Sketch"><button class="tut-x" onclick="hideTut()" aria-label="Close">×</button>
+  <h3><span data-t="tut_t1"></span> <b data-t="tut_t2"></b></h3><p class="sub" data-t="tut_sub"></p>
+  <ol><li><span>1</span><div><b data-t="tut_1a"></b><span data-t="tut_1b" style="all:unset"></span></div></li>
+  <li><span>2</span><div><b data-t="tut_2a"></b><span data-t="tut_2b" style="all:unset"></span></div></li>
+  <li><span>3</span><div><b data-t="tut_3a"></b><span data-t="tut_3b" style="all:unset"></span></div></li>
+  <li><span>4</span><div><b data-t="tut_4a"></b><span data-t="tut_4b" style="all:unset"></span></div></li></ol>
+  <button class="b pri ok" onclick="hideTut()" data-t="tut_ok"></button>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-t"></span><button id="toast-b" onclick="toastAct()"></button></div>
+<div class="dlg" id="dlg" onclick="if(event.target===this)hideSend()"><div class="card" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+  <h3 id="dlg-t" data-t="sd_t"></h3>
+  <div class="chk" id="sd-chk"></div>
+  <ol>
+   <li><span>1</span><div><b data-t="sd_1"></b><p data-t="sd_1p"></p><div class="row"><button class="b" onclick="savePng()" data-t="sd_png"></button><button class="b" onclick="printSheet()" data-t="sd_pdf"></button></div></div></li>
+   <li><span>2</span><div><b data-t="sd_2"></b><p data-t="sd_2p"></p><div class="row"><button class="b pri" onclick="openMail()" data-t="sd_mail"></button></div></div></li>
+   <li><span>3</span><div><b data-t="sd_3"></b><p><span data-t="sd_3p"></span> <span class="addr">info@utr.it</span> · Tel. +39 030 8982261</p><div class="row"><button class="b" id="sd-copy" onclick="copyText()" data-t="sd_copy"></button></div></div></li>
+  </ol>
+  <button class="b close" onclick="hideSend()" data-t="sd_close"></button>
+</div></div>
+<div class="dlg" id="mine" onclick="if(event.target===this)hideMine()"><div class="card" role="dialog" aria-modal="true" aria-labelledby="mine-t">
+  <h3 id="mine-t" data-t="mn_b"></h3>
+  <p class="mn-sub" data-t="mn_sub"></p>
+  <div class="mn-save"><input id="mn-name" maxlength="60" aria-label="Name" autocomplete="off" onkeydown="if(event.key==='Enter')mineSave()"><button class="b pri" onclick="mineSave()" data-t="mn_save"></button></div>
+  <ul class="mn-list" id="mn-list"></ul>
+  <button class="b close" onclick="hideMine()" data-t="sd_close"></button>
+</div></div>
+
+<script>
+"use strict";
+const VERSION="0.7.6 · 2026-12-02";
+// ---------- testi
+const TX={
+it:{sub:"IL VOSTRO SPECIALE, IL NOSTRO STANDARD.",claim1:"IL VOSTRO MASCHIO SPECIALE,",claim2:"IL NOSTRO STANDARD.",
+ lead:"Scegliete il filetto di partenza (NPT, G, M, MF, UNC, UNF o Rc) e cambiate le quote: lunghezze, imbocco, gambo, quadro, scanalature. Il disegno si aggiorna da solo. Aggiungete una nota a mano e inviatecelo per un’offerta.",
+ h_draw:"IL VOSTRO DISEGNO · A4 · PROPORZIONI REALI",h_tool:"MASCHIO E FILETTO DI PARTENZA",h_you:"I VOSTRI DATI",std_lab:"FILETTO · PARTITE DA",
+ tool_dritto:"SCANALATURE DRITTE",tool_elica:"ELICOIDALE",u_lab:"UNITÀ",
+ pen:"DISEGNA A MANO",pen_on:"DISEGNO ATTIVO · PREMETE PER FINIRE",undo:"ANNULLA",redo_b:"RIPRISTINA",clear:"CANCELLA SCHIZZO",ghost:"MOSTRA PARTENZA",ghost_on:"NASCONDI PARTENZA",reset:"TORNA ALLA PARTENZA",
+ mn_b:"I MIEI DISEGNI",mn_sub:"Salvati solo in questo browser. Aprendone uno, quello aperto si recupera con ANNULLA.",mn_save:"SALVA",mn_open:"APRI",mn_del:"ELIMINA",mn_empty:"Nessun disegno salvato.",mn_del_q:"Eliminare «{n}»?",m_only:"Solo le quote cambiate (le altre sono quelle della partenza):",m_none:"Quote: tutte come la partenza.",mn_over_q:"Esiste già un disegno «{n}»: sostituirlo?",mn_max:"Avete già 60 disegni salvati: cancellatene uno prima di salvarne un altro.",t_maxstrokes:"Troppi tratti a mano (massimo 400): cancellate lo schizzo per continuare.",t_mailnolink:"Testo lungo: il link al disegno non è entrato nella mail. Usate COPIA LINK e incollatelo.",mn_saved:"Disegno salvato.",mn_full:"Memoria del browser piena: disegno non salvato.",mn_opened:"Disegno aperto.",
+ f_drive:"ATTACCO",dr_sq:"Quadro di trascinamento",dr_cyl:"Cilindrico h6, senza quadro",dr_wel:"Cilindrico con piano Weldon",
+ f_cool:"REFRIGERANTE INTERNO",co_no:"No",co_ax:"Sì · uscita assiale",co_rad:"Sì · uscita nelle scanalature",
+ f_teeth:"FILETTO DEL MASCHIO",te_full:"Continuo",te_int:"Interrotto (denti alternati)",
+ f_hole:"FORO",ho_:"Da definire",ho_blind:"Cieco",ho_through:"Passante",
+ f_toolmat:"MATERIALE MASCHIO",tm_:"Da definire con UTR",tm_hsse:"HSS-E",tm_pm:"HSS-E PM (polveri)",tm_hm:"Metallo duro",
+ f_material:"MATERIALE DA LAVORARE",
+ h_who:"CHI SIETE",h_req:"LA RICHIESTA",h_spec:"SPECIFICHE · FACOLTATIVE: SE VUOTE, DA DEFINIRE CON UTR",
+ f_name:"NOME",f_company:"AZIENDA",f_email:"E-MAIL",f_phone:"TELEFONO",f_ref:"VOSTRO RIFERIMENTO / N. DISEGNO",f_qty:"QUANTITÀ",f_date:"CONSEGNA RICHIESTA",f_app:"APPLICAZIONE (PEZZO, MACCHINA)",f_tol:"TOLLERANZA / CALIBRO DEL FILETTO",f_coat:"RIVESTIMENTO",f_note:"NOTE",
+ send:"INVIA A UTR",pdf:"STAMPA / PDF",png:"PNG",copy:"COPIA LINK",copied:"LINK COPIATO",newreq:"NUOVA RICHIESTA",
+ send_hint:"INVIA vi guida in tre passi: salvate il disegno, aprite la e-mail, allegate. Mentre lavorate lo schizzo resta salvato in questo browser.",
+ priv:"I vostri dati restano salvati solo in questo browser. Arrivano a UTR solo quando li inviate, oppure nel link che copiate.",forget:"CANCELLA I MIEI DATI",forget_q:"Cancellare nome, azienda, e-mail, telefono e lo schizzo salvati in questo browser?",
+ country:"Italia",help:"GUIDA",
+ tut_t1:"IL VOSTRO MASCHIO",tut_t2:"IN QUATTRO PASSI.",tut_sub:"Niente account, niente da installare: il foglio si disegna mentre muovete i cursori.",
+ tut_1a:"Scegliete il tipo e il filetto.",tut_1b:"Scanalature dritte o elicoidale, poi il filetto di partenza (NPT, G, M, MF, UNC, UNF o Rc): un disegno speciale già fatto oppure le misure di serie.",
+ tut_2a:"Cambiate le quote.",tut_2b:"Lunghezze, profondità nel foro, imbocco in numero di filetti, gambo, quadro, scanalature. Le vostre modifiche diventano blu; il contorno sottile è la partenza.",
+ tut_3a:"Aggiungete una nota a mano e i vostri dati.",tut_3b:"DISEGNA A MANO permette di schizzare sul foglio con il dito o il mouse; materiale, quantità e applicazione aiutano UTR a fare l’offerta.",
+ tut_4a:"Inviate a UTR.",tut_4b:"INVIA vi guida: salvate il PNG o il PDF del foglio, aprite la posta con tutti i valori già scritti, allegate il file.",tut_ok:"INIZIA",
+ sd_t:"INVIA A UTR",sd_ok:"Tutto coerente. Ricontrollate i valori sul foglio.",sd_warn:"Il disegno ha valori incoerenti: verranno chiariti prima dell’offerta.",sd_miss:"Mancano: {l}. Potete inviare lo stesso, ma UTR dovrà richiederli.",
+ sd_1:"Salvate il disegno da allegare.",sd_1p:"Il foglio A4 come immagine PNG o come PDF.",sd_png:"SALVA PNG",sd_pdf:"STAMPA / PDF",
+ sd_2:"Aprite la posta.",sd_2p:"Si apre un messaggio nuovo a info@utr.it con tutti i valori già scritti. Allegate il file del passo 1 e premete Invia.",sd_mail:"APRI LA E-MAIL",
+ sd_3:"La posta non si apre?",sd_3p:"Copiate il testo e incollatelo in un messaggio a",sd_copy:"COPIA IL TESTO",sd_copied:"TESTO COPIATO",sd_close:"CHIUDI",
+ m_subj:"RICHIESTA MASCHIO SPECIALE · ",m_intro:"Buongiorno, chiedo un'offerta per questo maschio speciale:",m_link:"Link per riaprire questo schizzo in UTR Sketch:",m_warn:"Da chiarire:",m_code:"Codice richiesta",m_from:"partenza",m_att:"Allego il foglio (PNG/PDF).",
+ s_specs:"DATI MASCHIO",s_std:"PARTENZA",s_you:"RICHIESTO",s_appr:"APPROVAZIONE CLIENTE",s_date:"DATA",s_sign:"FIRMA",s_desc:"DESCRIZIONE",s_cust:"CLIENTE",s_ref:"VOSTRO RIFERIMENTO",s_code:"CODICE RICHIESTA",s_scale:"SCALA",s_mat:"MATERIALE DA LAVORARE",s_qty:"QUANTITÀ",s_deliv:"CONSEGNA",s_coat:"RIVESTIMENTO",s_tol:"TOLLERANZA",s_notes:"NOTE",s_leg1:"partenza (linea mista)",s_leg2:"quota modificata",s_bad:"VALORI INCOERENTI · DA CHIARIRE CON UTR",
+ s_par:"filetto cilindrico",s_uni:"filetto unificato 60°",s_met:"filetto metrico",s_prof:"Profilo e diametri del filetto: {n}, definiti da UTR · quote in {u}",s_calc:"tra parentesi: quote calcolate",s_taper:"conicità 1:16",s_draft:"Schizzo per richiesta d'offerta: non è un disegno costruttivo.",
+ d_tap:"MASCHIO",d_dritto:"scanalature dritte",d_elica:"elicoidale",thr_fil:"fil.",
+ std_utr:"DISEGNO UTR",std_ansi:"di serie a catalogo",
+ note_utr:"Partenza: disegno speciale UTR. Dove il disegno non riporta imbocco o numero di scanalature, i valori sono indicativi.",note_ansi:"Partenza: maschio di serie a catalogo (imbocco come da catalogo). Lunghezza del quadro e, dove il catalogo non lo riporta, numero di scanalature sono indicativi: UTR li conferma in offerta.",
+ std:"partenza",calc:"calcolato",std_tip:"Riporta al valore di partenza",
+ t_undo:"ANNULLA",undo_done:"Annullato.",redo_done:"Ripristinato.",t_std:"Filetto scelto: valori aggiornati.",t_tool:"Tipo di maschio cambiato.",t_reset:"Valori di partenza ripristinati.",t_clear:"Schizzo cancellato.",t_new:"Nuova richiesta: i vostri dati restano.",t_forget:"Dati cancellati.",
+ t_bad:"{k}: scrivete un numero (es. 19,5).",t_clamp:"{k}: ammesso da {mn} a {mx}, impostato a {v}.",t_pngerr:"Immagine non creata: usate STAMPA / PDF.",t_err:"Qualcosa non ha funzionato. Ricaricate la pagina se il problema resta.",t_link:"Link non valido o incompleto: non è stato aperto.",t_copyfail:"Copia non riuscita: selezionate il testo a mano.",
+ w_l2:"La lunghezza filettata L2 lascia meno di {m} per gambo e attacco: accorciate L2 o allungate L1.",w_l3a:"La lunghezza utile L3 non può essere più corta della lunghezza filettata L2.",w_l3b:"La lunghezza utile L3 lascia meno di {m} di gambo: accorciate L3 o allungate L1.",
+ w_lp:"La profondità LP supera la lunghezza filettata L2: il maschio toccherebbe il pezzo con il collo.",w_im:"L’imbocco ({a}) è lungo quanto la profondità LP: non resta filetto completo.",w_lu:"Filetto utile {a}: sotto il riferimento ({b}). Da confermare.",
+ w_d3a:"Il collo D3 è troppo grosso (massimo {m}): toccherebbe il foro.",w_d3b:"Collo D3 sotto metà del diametro del filetto: maschio fragile, da confermare.",
+ w_d2a:"Il gambo D2 è più grosso del filetto: il maschio non può entrare oltre il tratto filettato (o il collo). Da confermare.",w_d2b:"Gambo D2 sotto metà del diametro del filetto: da confermare con UTR.",
+ w_q:"Il quadro deve essere più piccolo del gambo D2.",w_q2:"Quadro sotto 0,6 × D2: fuori dalle serie normali, da confermare.",w_lq:"Il quadro è più lungo del gambo disponibile.",w_lpl:"La profondità LP supera la parte del maschio che può entrare nel foro: LP massima {m}.",w_lpg:"Con LP oltre il filetto L2 entrano nel foro anche collo o gambo ({a}): devono restare sotto il Ø di nocciolo del foro ({b}).",w_lpg2:"Con LP oltre il filetto L2 il gioco tra collo o gambo ({a}) e il nocciolo del foro ({b}) è molto ridotto: da confermare.",w_taper:"Con questa profondità LP la conicità 1:16 porta il fondo del filetto in punta a {a}: maschio troppo sottile. Riducete LP.",w_lpbig:"Profondità LP molto oltre la partenza: a fine imbocco il Ø scende a {a}. Da confermare.",w_d3c:"Collo D3 più grosso del gambo D2: da confermare.",w_q3:"Quadro oltre l'85% del gambo: fuori serie, da confermare.",w_lq2:"Lunghezza del quadro insolita rispetto al lato: da confermare.",w_int:"Filetto interrotto con Z{z}: di norma serve un numero dispari di scanalature. Da confermare.",t_mailcut:"Testo troppo lungo per la posta: è stato accorciato e il link al disegno non è entrato. Usate COPIA IL TESTO e COPIA LINK.",t_linklite:"Link copiato senza lo schizzo a mano (troppo lungo): allegate il PNG.",t_nosave:"Memoria del browser piena o non disponibile: il lavoro non viene salvato in automatico.",t_fromlink:"Aperto il disegno del link. La vostra bozza di prima torna con ANNULLA ed è anche in I MIEI DISEGNI.",
+ w_z:"Con Z{z} il dente è largo circa {p}: troppo sottile, riducete le scanalature.",w_z2:"Z{z} su questo diametro: scanalature molto larghe, da confermare.",w_past:"La data di consegna è già passata.",w_lpfar:"LP molto oltre la lunghezza filettata: restano {m} di gambo fuori dal foro per la presa. Da confermare con UTR.",w_d3t:"Collo D3 {a} molto più sottile di nocciolo e gambo ({b}): è il punto debole del maschio, da confermare con UTR.",w_slim:"Maschio molto snello (L1 = {a} × Ø{b}): rischio di flessione e rottura, fattibilità da confermare con UTR.",w_coolth:"Refrigerante con uscita assiale in foro passante: il getto esce dal foro; di solito si usa l'uscita nelle scanalature. Da confermare con UTR.",w_imlow:"Imbocco sotto 1 filetto: taglio molto gravoso, da confermare.",
+ d:{TH:"Filetto",L1:"Lunghezza totale",L2:"Lunghezza filettata",LP:"Profondità max nel foro",IM:"Imbocco (n. filetti)",LI:"Lunghezza imbocco",LU:"Filetto utile",KA:"Angolo imbocco ≈",L3:"Lunghezza utile",D3:"Ø collo",DF:"Ø a fine imbocco",DR:"Ø a fine filetto",D2:"Ø gambo",L4:"Lunghezza gambo",Q:"Quadro",LQ:"Lunghezza quadro",Z:"Scanalature",AE:"Angolo elica"}},
+en:{sub:"YOUR SPECIAL IS OUR STANDARD.",claim1:"YOUR SPECIAL TAP",claim2:"IS OUR STANDARD.",
+ lead:"Pick the thread to start from (NPT, G, M, MF, UNC, UNF or Rc) and change the dimensions: lengths, chamfer, shank, square, flutes. The drawing updates as you go. Add a note by hand and send it to us for a quotation.",
+ h_draw:"YOUR DRAWING · A4 · TRUE PROPORTIONS",h_tool:"TAP AND STARTING THREAD",h_you:"YOUR DATA",std_lab:"THREAD · START FROM",
+ tool_dritto:"STRAIGHT FLUTES",tool_elica:"SPIRAL FLUTES",u_lab:"UNITS",
+ pen:"DRAW BY HAND",pen_on:"DRAWING ON · PRESS TO STOP",undo:"UNDO",redo_b:"REDO",clear:"CLEAR SKETCH",ghost:"SHOW START",ghost_on:"HIDE START",reset:"BACK TO START",
+ mn_b:"MY DRAWINGS",mn_sub:"Saved in this browser only. When you open one, the current one comes back with UNDO.",mn_save:"SAVE",mn_open:"OPEN",mn_del:"DELETE",mn_empty:"No saved drawings.",mn_del_q:"Delete “{n}”?",m_only:"Changed dimensions only (the others are those of the starting tap):",m_none:"Dimensions: all as the starting tap.",mn_over_q:"A drawing named «{n}» already exists: replace it?",mn_max:"You already have 60 saved drawings: delete one before saving another.",t_maxstrokes:"Too many hand strokes (max 400): clear the sketch to continue.",t_mailnolink:"Long text: the drawing link did not fit in the e-mail. Use COPY LINK and paste it.",mn_saved:"Drawing saved.",mn_full:"Browser storage full: drawing not saved.",mn_opened:"Drawing opened.",
+ f_drive:"DRIVE",dr_sq:"Driving square",dr_cyl:"Plain h6 shank, no square",dr_wel:"Plain shank with Weldon flat",
+ f_cool:"INTERNAL COOLANT",co_no:"No",co_ax:"Yes · axial exit",co_rad:"Yes · exit in the flutes",
+ f_teeth:"TAP THREAD",te_full:"Full",te_int:"Interrupted (alternate teeth)",
+ f_hole:"HOLE",ho_:"To be defined",ho_blind:"Blind",ho_through:"Through",
+ f_toolmat:"TAP MATERIAL",tm_:"To be defined with UTR",tm_hsse:"HSS-E",tm_pm:"HSS-E PM (powder)",tm_hm:"Solid carbide",
+ f_material:"WORKPIECE MATERIAL",
+ h_who:"WHO YOU ARE",h_req:"THE REQUEST",h_spec:"SPECIFICATIONS · OPTIONAL: LEFT BLANK = TO BE DEFINED WITH UTR",
+ f_name:"NAME",f_company:"COMPANY",f_email:"E-MAIL",f_phone:"PHONE",f_ref:"YOUR REFERENCE / DRAWING No.",f_qty:"QUANTITY",f_date:"DELIVERY WANTED",f_app:"APPLICATION (PART, MACHINE)",f_tol:"THREAD TOLERANCE / GAUGE",f_coat:"COATING",f_note:"NOTES",
+ send:"SEND TO UTR",pdf:"PRINT / PDF",png:"PNG",copy:"COPY LINK",copied:"LINK COPIED",newreq:"NEW REQUEST",
+ send_hint:"SEND guides you in three steps: save the drawing, open your e-mail, attach. The sketch is saved in this browser while you work.",
+ priv:"Your data is saved only in this browser. It reaches UTR only when you send it, or in a link you copy.",forget:"DELETE MY DATA",forget_q:"Delete name, company, e-mail, phone and the sketch saved in this browser?",
+ country:"Italy",help:"HELP",
+ tut_t1:"YOUR TAP",tut_t2:"IN FOUR STEPS.",tut_sub:"No account, nothing to install: the sheet is drawn while you move the sliders.",
+ tut_1a:"Choose the type and the thread.",tut_1b:"Straight or spiral flutes, then the thread to start from (NPT, G, M, MF, UNC, UNF or Rc): an existing special drawing or the stock dimensions.",
+ tut_2a:"Change the values.",tut_2b:"Lengths, depth in the hole, chamfer in number of threads, shank, square, flutes. Your changes turn blue; the thin outline is the starting tap.",
+ tut_3a:"Add a note by hand and your data.",tut_3b:"DRAW BY HAND lets you sketch on the sheet with a finger or the mouse; material, quantity and application help UTR to quote.",
+ tut_4a:"Send it to UTR.",tut_4b:"SEND guides you: save the PNG or PDF of the sheet, open your e-mail with every value already written in, attach the file.",tut_ok:"START",
+ sd_t:"SEND TO UTR",sd_ok:"Everything is consistent. Check the values once more on the sheet.",sd_warn:"The drawing has inconsistent values: they will be clarified before quoting.",sd_miss:"Missing: {l}. You can send anyway, but UTR will have to ask for them.",
+ sd_1:"Save the drawing to attach.",sd_1p:"The A4 sheet as a PNG image or as a PDF.",sd_png:"SAVE PNG",sd_pdf:"PRINT / PDF",
+ sd_2:"Open your e-mail.",sd_2p:"A new message to info@utr.it opens with all values filled in. Attach the file from step 1 and press Send.",sd_mail:"OPEN E-MAIL",
+ sd_3:"E-mail not opening?",sd_3p:"Copy the text and paste it into a message to",sd_copy:"COPY THE TEXT",sd_copied:"TEXT COPIED",sd_close:"CLOSE",
+ m_subj:"SPECIAL TAP REQUEST · ",m_intro:"Dear UTR team, please quote this special tap:",m_link:"Link to reopen this sketch in UTR Sketch:",m_warn:"To be clarified:",m_code:"Request code",m_from:"start",m_att:"The sheet (PNG/PDF) is attached.",
+ s_specs:"TAP SPECS",s_std:"START",s_you:"REQUESTED",s_appr:"CUSTOMER APPROVAL",s_date:"DATE",s_sign:"SIGNATURE",s_desc:"DESCRIPTION",s_cust:"CUSTOMER",s_ref:"YOUR REFERENCE",s_code:"REQUEST CODE",s_scale:"SCALE",s_mat:"WORKPIECE MATERIAL",s_qty:"QUANTITY",s_deliv:"DELIVERY",s_coat:"COATING",s_tol:"TOLERANCE",s_notes:"NOTES",s_leg1:"starting tap (phantom line)",s_leg2:"changed value",s_bad:"INCONSISTENT VALUES · TO BE CLARIFIED WITH UTR",
+ s_par:"parallel thread",s_uni:"unified thread 60°",s_met:"metric thread",s_prof:"Thread profile and diameters: {n}, defined by UTR · dimensions in {u}",s_calc:"in brackets: calculated values",s_taper:"taper 1:16",s_draft:"Sketch for a quotation request: not a manufacturing drawing.",
+ d_tap:"TAP",d_dritto:"straight flutes",d_elica:"spiral flutes",thr_fil:"thr.",
+ std_utr:"UTR DRAWING",std_ansi:"catalogue stock",
+ note_utr:"Start: UTR special drawing. Where the drawing does not show chamfer or number of flutes, the values are indicative.",note_ansi:"Start: catalogue stock tap (chamfer as per catalogue). Square length and, where the catalogue does not list it, number of flutes are indicative: UTR confirms them when quoting.",
+ std:"start",calc:"calculated",std_tip:"Reset to the starting value",
+ t_undo:"UNDO",undo_done:"Undone.",redo_done:"Redone.",t_std:"Thread selected: values updated.",t_tool:"Tap type changed.",t_reset:"Starting values restored.",t_clear:"Sketch cleared.",t_new:"New request: your data stays.",t_forget:"Data deleted.",
+ t_bad:"{k}: please type a number (e.g. 19.5).",t_clamp:"{k}: allowed from {mn} to {mx}, set to {v}.",t_pngerr:"Image not created: use PRINT / PDF.",t_err:"Something went wrong. Reload the page if the problem stays.",t_link:"Invalid or incomplete link: it was not opened.",t_copyfail:"Copy failed: please select the text by hand.",
+ w_l2:"Thread length L2 leaves less than {m} for shank and drive: shorten L2 or lengthen L1.",w_l3a:"Reach L3 cannot be shorter than the thread length L2.",w_l3b:"Reach L3 leaves less than {m} of shank: shorten L3 or lengthen L1.",
+ w_lp:"Depth LP exceeds the thread length L2: the neck would touch the part.",w_im:"The chamfer ({a}) is as long as the depth LP: no full thread is left.",w_lu:"Full thread {a}: below the reference ({b}). To be confirmed.",
+ w_d3a:"Neck D3 is too large (max {m}): it would touch the hole.",w_d3b:"Neck D3 under half the thread diameter: fragile tap, to be confirmed.",
+ w_d2a:"Shank D2 is larger than the thread: the tap cannot go deeper than its threaded part (or the neck). To be confirmed.",w_d2b:"Shank D2 under half the thread diameter: to be confirmed with UTR.",
+ w_q:"The square must be smaller than the shank D2.",w_q2:"Square under 0.6 × D2: outside the normal series, to be confirmed.",w_lq:"The square is longer than the available shank.",w_lpl:"Depth LP is longer than the part of the tap that can enter the hole: maximum LP {m}.",w_lpg:"With LP beyond thread L2 the neck or shank ({a}) also enters the hole: it must stay below the minor Ø of the hole ({b}).",w_lpg2:"With LP beyond thread L2 the clearance between neck or shank ({a}) and the minor Ø of the hole ({b}) is very small: to be confirmed.",w_taper:"With this depth LP the 1:16 taper brings the thread root at the tip to {a}: tap too thin. Reduce LP.",w_lpbig:"Depth LP far beyond the starting tap: at chamfer end the Ø drops to {a}. To be confirmed.",w_d3c:"Neck D3 larger than shank D2: to be confirmed.",w_q3:"Square over 85% of the shank: non-standard, to be confirmed.",w_lq2:"Unusual square length for its size: to be confirmed.",w_int:"Interrupted thread with Z{z}: an odd number of flutes is normally needed. To be confirmed.",t_mailcut:"Text too long for e-mail: it was shortened and the drawing link did not fit. Use COPY THE TEXT and COPY LINK.",t_linklite:"Link copied without the hand sketch (too long): attach the PNG.",t_nosave:"Browser storage full or unavailable: your work is not being saved automatically.",t_fromlink:"Drawing from the link opened. Your previous draft comes back with UNDO and is also in MY DRAWINGS.",
+ w_z:"With Z{z} each land is about {p} wide: too thin, reduce the flutes.",w_z2:"Z{z} on this diameter: very wide flutes, to be confirmed.",w_past:"The delivery date is already past.",w_lpfar:"LP far beyond the thread length: only {m} of shank stays out of the hole for clamping. To be confirmed with UTR.",w_d3t:"Neck D3 {a} much thinner than core and shank ({b}): it is the weak point of the tap, to be confirmed with UTR.",w_slim:"Very slender tap (L1 = {a} × Ø{b}): risk of deflection and breakage, feasibility to be confirmed with UTR.",w_coolth:"Axial coolant exit in a through hole: the jet leaves through the hole; exit in the flutes is the usual choice. To be confirmed with UTR.",w_imlow:"Chamfer under 1 thread: very heavy cut, to be confirmed.",
+ d:{TH:"Thread",L1:"Overall length",L2:"Thread length",LP:"Max depth in hole",IM:"Chamfer (threads)",LI:"Chamfer length",LU:"Full thread",KA:"Chamfer angle ≈",L3:"Reach",D3:"Neck Ø",DF:"Ø at chamfer end",DR:"Ø at thread end",D2:"Shank Ø",L4:"Shank length",Q:"Square",LQ:"Square length",Z:"Flutes",AE:"Helix angle"}}
+};
+// ---------- filetti NPT (ASME B1.20.1, pollici): [nome, filetti/pollice, Ø esterno tubo, E0, L1 a mano, L2 effettivo]
+const IN=25.4;
+const NPT=[["1/16",27,.3125,.27118,.160,.2611],["1/8",27,.405,.36351,.1615,.2639],["1/4",18,.540,.47739,.2278,.4018],["3/8",18,.675,.61201,.240,.4078],["1/2",14,.840,.75843,.320,.5337],["3/4",14,1.050,.96768,.339,.5457],["1",11.5,1.315,1.21363,.400,.6828],["1-1/4",11.5,1.660,1.55713,.420,.7068],["1-1/2",11.5,1.900,1.79609,.420,.7235],["2",11.5,2.375,2.26902,.436,.7565]];
+// maschi di serie dal Catalogo UTR (costruttori): [filetto, Ø gambo, L totale, L filetto, L collo (0 = come il filetto), scanalature (0 = non a catalogo), quadro, riferimento interno] — mm
+const CAT=[[0,6,63,13,0,0,4.9,""],[0,6,80,13,0,4,4.9,""],[0,8,90,13,26,0,6.2,""],
+[1,7,63,13,0,0,5.5,""],[1,7,90,13,0,4,5.5,""],[1,10,90,13,26,0,8,""],
+[2,11,63,19.5,0,0,9,""],[2,11,100,20,0,4,9,""],[2,14,100,19.5,34.5,0,11,""],
+[3,12,70,19.5,0,0,9,""],[3,12,110,20,0,4,9,""],[3,14,110,19.5,0,0,11,""],
+[4,16,80,25,0,0,12,""],[4,16,125,26,0,5,12,""],[4,16,140,25,0,0,12,""],
+[5,20,100,26,0,0,16,""],[5,20,140,26,0,5,16,""],[5,20,150,26,0,0,16,""],
+[6,25,110,30,0,5,20,""],[6,25,150,32,0,5,20,""],[6,28,150,32,0,5,22,""],
+[7,32,125,32,0,5,24,""],[7,32,160,32,0,6,24,""],
+[8,36,140,32,0,6,29,""],[8,36,160,32,0,6,29,""],
+[9,45,160,34,0,6,35,""],
+[10,7,63,18,0,0,5.5,""],[10,7,90,18,0,3,5.5,""],[11,11,70,20,0,0,9,""],[11,11,100,22,0,4,9,""],
+[12,12,70,20,0,0,9,""],[12,12,100,22,0,4,9,""],[13,16,80,22,0,0,12,""],[13,16,125,25,0,4,12,""],
+[14,18,90,22,0,0,14.5,"",1],[14,20,140,28,0,4,16,""],[15,18,100,25,0,0,14.5,"",1],[15,25,160,30,0,4,20,""],
+[16,18,125,30,0,0,14.5,"",1],[16,32,170,30,0,5,24,""],[17,18,140,30,0,0,14.5,"",1],[17,36,190,32,0,5,29,""],
+[18,45,160,36,0,6,35,""],[18,45,220,40,0,6,35,""],
+[20,3.5,56,10,18,3,2.7,"DIN371"],[21,4.5,63,12,21,3,3.4,"DIN371"],[22,6,70,14,24.5,3,4.9,"DIN371"],[23,6,80,16,29,3,4.9,"DIN371"],[24,8,90,18,33,3,6.2,"DIN371"],[25,10,100,20,36,3,8,"DIN371"],
+[26,9,110,24,0,4,7,"DIN376"],[27,11,110,25,0,4,9,"DIN376"],[28,12,110,28,0,4,9,"DIN376"],[29,14,125,32,0,4,11,"DIN376"],[30,16,140,32,0,4,12,"DIN376"],[31,18,140,32,0,4,14.5,"DIN376"],[32,18,160,36,0,4,14.5,"DIN376"],[33,20,160,36,0,4,16,"DIN376"],[34,22,180,40,0,4,18,"DIN376"],
+[35,6,90,18,0,3,4.9,"DIN374"],[36,7,90,18,0,3,5.5,"DIN374"],[37,7,100,18,0,3,5.5,"DIN374"],[38,9,100,22,0,4,7,"DIN374"],[39,9,100,22,0,4,7,"DIN374"],[40,9,100,22,0,3,7,"DIN374"],[41,11,100,22,0,4,9,"DIN374"],[42,12,100,22,0,4,9,"DIN374"],
+[43,14,110,25,0,4,11,"DIN374"],[44,16,125,25,0,4,12,"DIN374"],[45,18,125,25,0,4,14.5,"DIN374"],[46,18,140,25,0,4,14.5,"DIN374"],[47,18,140,27,0,4,14.5,"DIN374"],[48,20,140,28,0,4,16,"DIN374"],[49,22,150,28,0,4,18,"DIN374"],
+[50,3.5,56,10,18,3,2.7,""],[51,4,56,11,20,3,3,""],[52,4.5,63,13,22,3,3.4,""],[53,6,70,16,26.5,3,4.9,""],[54,7,80,16,30,3,5.5,""],[55,8,90,18,35,3,6.2,""],[56,10,100,22,39,3,8,""],
+[57,8,100,24,0,3,6.2,""],[58,9,110,26,0,3,7,""],[59,11,110,28,0,3,9,""],[60,12,110,28,0,3,9,""],[61,14,125,32,0,4,11,""],[62,18,140,32,0,4,14.5,""],[63,18,160,36,0,4,14.5,""],
+[64,6,70,14,24.5,3,4.9,""],[65,7,80,16,30,3,5.5,""],[66,8,90,18,35,3,6.2,""],[67,7,90,18,0,3,5.5,""],[68,8,100,20,0,3,6.2,""],[69,9,100,22,0,3,7,""],[70,11,100,22,0,4,9,""],[71,12,100,22,0,4,9,""],[72,14,110,25,0,4,11,""],[73,18,125,25,0,4,14.5,""],[74,18,140,28,0,4,14.5,""],
+[80,6,90,18,0,4,4.9,""],[81,7,63,17.5,0,4,5.5,""],[81,7,90,13,0,4,5.5,""],[82,11,63,23.5,0,4,9,""],[82,11,100,20,0,4,9,""],[83,12,70,24,0,4,9,""],[83,12,110,20,0,4,9,""],
+[84,16,80,29,0,4,12,""],[84,16,125,26,0,5,12,""],[85,20,100,32,0,5,16,""],[85,20,140,26,0,5,16,""],[86,25,110,36,0,5,20,""],[86,25,150,32,0,5,20,""],[87,32,125,44,0,5,24,""],[88,36,140,46,0,6,29,""],[89,45,160,50,0,6,35,""]],ZDEF=[4,4,4,4,5,5,5,6,6,6,3,4,4,4,4,4,5,5,6];
+// disegni speciali UTR (Catalogo UTR, magazzino): [filetto, L1, L2, imbocco (filetti), L3, Ø collo (0 = calcolato), Ø gambo, quadro, L quadro, scanalature, disegno]
+const UTRD=[[6,96,26,1.2,26,25,25,20,15,5,""],[6,103,23,1,23,25,25,20,23,5,""],[4,140,23,1,23,0,16,12,19,5,"",.583],[5,100,24,1,41,19.6,20,16,19,5,"",.583]];
+const r3=v=>Math.round(v*1000)/1000,r1=v=>Math.round(v*10)/10;
+// filetti G (ISO 228-1, cilindrici, profilo Whitworth 55°): [nome, filetti/pollice, Ø esterno mm] — indici 10…18
+const GT=[["1/8",28,9.728],["1/4",19,13.157],["3/8",19,16.662],["1/2",14,20.955],["3/4",14,26.441],["1",11,33.249],["1-1/4",11,41.910],["1-1/2",11,47.803],["2",11,59.614]];
+// filetti metrici ISO (profilo 60°): [Ø nominale, passo] — indici 20…34 passo grosso (M), 35…49 passo fine (MF)
+const MT=[[3,.5],[4,.7],[5,.8],[6,1],[8,1.25],[10,1.5],[12,1.75],[14,2],[16,2],[18,2.5],[20,2.5],[22,2.5],[24,3],[27,3],[30,3.5],[8,1],[10,1],[10,1.25],[12,1],[12,1.25],[12,1.5],[14,1.5],[16,1.5],[18,1.5],[20,1.5],[22,1.5],[24,1.5],[24,2],[27,2],[30,2]];
+// filetti unificati in pollici (ASME B1.1, profilo 60°): [nome, filetti/pollice, Ø nominale in pollici, 1 = misura a numero] — indici 50…63 UNC, 64…74 UNF
+const UT=[["4",40,.112,1],["6",32,.138,1],["8",32,.164,1],["10",24,.19,1],["1/4",20,.25],["5/16",18,.3125],["3/8",16,.375],["7/16",14,.4375],["1/2",13,.5],["9/16",12,.5625],["5/8",11,.625],["3/4",10,.75],["7/8",9,.875],["1",8,1],["10",32,.19,1],["1/4",28,.25],["5/16",24,.3125],["3/8",24,.375],["7/16",20,.4375],["1/2",20,.5],["9/16",18,.5625],["5/8",18,.625],["3/4",16,.75],["7/8",14,.875],["1",12,1]];
+// filetti Rc (ISO 7-1, conici 1:16, profilo Whitworth 55°): [nome, filetti/pollice, Ø esterno sul piano di riferimento mm, distanza del piano di riferimento mm, lunghezza utile mm] — indici 80…89
+const RT=[["1/16",28,7.723,4,6.5],["1/8",28,9.728,4,6.5],["1/4",19,13.157,6,9.7],["3/8",19,16.662,6.4,10.1],["1/2",14,20.955,8.2,13.2],["3/4",14,26.441,9.5,14.5],["1",11,33.249,10.4,16.8],["1-1/4",11,41.91,12.7,19.1],["1-1/2",11,47.803,12.7,19.1],["2",11,59.614,15.9,23.4]];
+function TH(i){if(i>=80&&RT[i-80]){const a=RT[i-80],P=IN/a[1],h=.640327*P,d=a[2];return {i,g:0,fam:"rc",k:1/16,n:a[0],tpi:a[1],P,h,E0:d-h-a[3]/16,E1:d-h,L2e:a[4],OD:d,D1:0}}
+ if(i>=50&&UT[i-50]){const a=UT[i-50],d=a[2]*IN,P=IN/a[1],h=.6134*P;return {i,g:1,fam:i>=64?"unf":"unc",k:0,n:a[0]+"-"+a[1],num:a[3]?1:0,tpi:a[1],P,h,E0:d-h,E1:d-h,L2e:1e9,OD:d,D1:d-1.0825*P}}
+ if(i>=20&&MT[i-20]){const a=MT[i-20],d=a[0],P=a[1],h=.6134*P,fine=i>=35;return {i,g:1,fam:fine?"mf":"m",k:0,n:"M"+d+(fine?"x"+P:""),tpi:IN/P,P,h,E0:d-h,E1:d-h,L2e:1e9,OD:d,D1:d-1.0825*P}}
+ if(i>=10&&GT[i-10]){const a=GT[i-10],P=IN/a[1],h=.640327*P,d=a[2];return {i,g:1,fam:"g",k:0,n:a[0],tpi:a[1],P,h,E0:d-h,E1:d-h,L2e:1e9,OD:d,D1:d-2*h}}const a=NPT[i]||NPT[6],P=IN/a[1],h=.8*P;return {i,g:0,fam:"npt",k:1/16,n:a[0],tpi:a[1],P,h,E0:a[3]*IN,E1:(a[3]+a[4]/16)*IN,L2e:a[5]*IN,OD:a[2]*IN,D1:0}}
+const NORM={npt:"ASME B1.20.1",g:"ISO 228-1",m:"ISO 68-1 · ISO 261",mf:"ISO 68-1 · ISO 261",unc:"ASME B1.1",unf:"ASME B1.1",rc:"ISO 7-1 · EN 10226-2"};
+const thLabel=i=>{const h=TH(i);return h.fam==="rc"?"Rc "+h.n.replace("-"," "):h.fam==="unc"||h.fam==="unf"?(h.num?(lang==="it"?"Nr. ":"No. "):"")+h.n+" "+h.fam.toUpperCase():h.fam==="m"?"M"+h.OD:h.fam==="mf"?"M"+h.OD+"×"+fmt(h.P):h.g?"G "+h.n.replace("-"," "):h.n+" - "+(h.tpi===11.5?"11½":h.tpi)+" NPT"};
+// partenze: la prima è il disegno speciale 1" NPT, poi le misure di serie
+const lpStd=(t,L2)=>Math.min(L2,r1(t.L2e+3.5*t.P)),d3Std=(t,D2)=>Math.min(D2,Math.floor((t.E1-t.h)*10)/10),sidOf=s=>[s.th,s.src,s.L1,s.D2,s.Q].join("|"),PERS=["f_name","f_company","f_email","f_phone"];
+const STDS=UTRD.map((a,i)=>{const t=TH(a[0]);return {src:"utr",th:a[0],L1:a[1],L2:a[2],LP:i?lpStd(t,a[2]):19.5,IM:a[3],L3:a[4],D3:a[5]||d3Std(t,a[6]),D2:a[6],Q:a[7],LQ:a[8],Z:a[9],AE:15,ref:a[10],cd:a[11]||1}}).concat(CAT.map(a=>{const t=TH(a[0]);return {src:"ansi",th:a[0],L1:a[2],L2:a[3],LP:lpStd(t,a[3]),IM:a[8]||2.5,L3:a[4]||a[3],D3:d3Std(t,a[1]),D2:a[1],Q:a[6],LQ:a[6]+3,Z:a[5]||ZDEF[a[0]]||4,AE:15,ref:a[7],cd:1}}));
+{const f=STDS[0],r=STDS.slice(1).map((s,i)=>[s,i]).sort((x,y)=>x[0].th-y[0].th||x[1]-y[1]).map(x=>x[0]);STDS.length=0;STDS.push(f,...r)}
+// parametri: [chiave, min, max, passo]
+const PAR=[["L1",25,300,.5],["L2",4,120,.5],["LP",2,120,.1],["IM",.5,8,.1],["L3",4,200,.5],["D3",1.5,70,.1],["D2",2,70,.1],["Q",1.5,55,.1],["LQ",2,50,.1],["Z",2,10,1],["AE",5,45,1]];
+const ORDER=["TH","L1","L2","LP","IM","LI","LU","KA","L3","D3","DF","DR","D2","L4","Q","LQ","Z","AE"];
+const CALC=["LI","LU","KA","DF","DR","L4"];
+const SYM={TH:"",LI:"LI",LU:"LU",KA:"κ",DF:"Df",DR:"Dr",Q:"□"};
+const FIELDS=["f_name","f_company","f_email","f_phone","f_ref","f_qty","f_date","f_app","f_tol","f_coat","f_note","f_material"];
+const SELS={f_drive:[["sq","dr_sq"],["cyl","dr_cyl"],["wel","dr_wel"]],f_cool:[["","co_no"],["ax","co_ax"],["rad","co_rad"]],f_teeth:[["","te_full"],["int","te_int"]],f_hole:[["","ho_"],["blind","ho_blind"],["through","ho_through"]],f_toolmat:[["","tm_"],["hsse","tm_hsse"],["pm","tm_pm"],["hm","tm_hm"]]};
+const MATS=["CW510L · ottone senza piombo / lead-free brass","CW614N · CuZn39Pb3","CW617N · CuZn40Pb2","CW602N · ottone DZR / DZR brass","AISI 303","AISI 304","AISI 316L","C45","11SMnPb37","EN-GJL-250 · ghisa / cast iron","EN-GJS-400 · ghisa sferoidale / ductile iron","EN AW-6082 · alluminio / aluminium","CC491K · bronzo / bronze"];
+const matL=m=>{const i=m.indexOf(" / ");if(i<0)return m;const j=m.lastIndexOf(" · ",i),a=j<0?0:j+3;return m.slice(0,a)+(lang==="it"?m.slice(a,i):m.slice(i+3))};
+const KEY="utr-sketch-maschi",MINE="utr-sketch-maschi-mine";
+const $=id=>document.getElementById(id);
+let lang="en";try{lang=(navigator.language||"en").toLowerCase().indexOf("it")===0?"it":"en"}catch(e){}
+let inch=false,tool="dritto",stdIdx=0,P={},ghost=false,penOn=false,strokes=[],cur=null,hist=[],redo=[],lastSnap={k:"",t:0},reqCode="",toastFn=null,toastT=0,booted=false,mineN=-1,l2b=null,curId=null,saveWarned=false,mailCut=false,selPrev={};
+const t=(k,o)=>{let v=TX[lang][k];if(v==null)v=TX.en[k];if(v==null)v=k;if(o)for(const q in o)v=v.split("{"+q+"}").join(o[q]);return v};
+const loc=()=>lang==="it"?"it-IT":"en-GB";
+const fmt=v=>{if(!isFinite(v))return "—";const a=Math.round(v*1000)/1000,d=Math.abs(a*100-Math.round(a*100))>1e-6?3:2;return a.toLocaleString(loc(),{maximumFractionDigits:d})};
+const fin=v=>{if(!isFinite(v))return "—";return (Math.round(v/IN*10000)/10000).toLocaleString(loc(),{minimumFractionDigits:3,maximumFractionDigits:4})};
+const isLen=k=>!/^(Z|IM|AE|KA|TH)$/.test(k);
+const unit=k=>k==="AE"||k==="KA"?"°":isLen(k)?(inch?"in":"mm"):"";
+const fq=(k,v)=>isLen(k)&&inch?fin(v):fmt(v);
+const wu=(k,v)=>{if(k==="TH")return thLabel(v);if(!isFinite(v)||v<0)return "—";const u=unit(k);return fq(k,v)+(u==="°"?"°":u?" "+u:"")};
+const sym=k=>SYM[k]!=null?SYM[k]:k;
+const dlab=k=>TX[lang].d[k]||k;
+const STD=()=>STDS[stdIdx]||STDS[0];
+const sq=()=>$("f_drive").value==="sq";
+const vis=k=>(k!=="AE"||tool==="elica")&&(k!=="DR"||!TH(STD().th).g)&&(!/^(Q|LQ)$/.test(k)||sq());
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// ---------- quote calcolate
+function vals(p,si,fine){const s=STDS[si==null?stdIdx:si]||STDS[0],h=TH(s.th),o=Object.assign({},p);o.TH=s.th;const q=x=>fine?Math.round(x*1e6)/1e6:Math.round(x*100)/100,li=Math.max(0,Math.min(p.IM*h.P,p.LP,p.L2)),df=h.E1+h.h-(p.LP-li)*h.k;o.LI=q(p.IM*h.P);o.LU=q(Math.min(p.LP,p.L2)-p.IM*h.P);o.KA=Math.round(Math.atan((s.cd||1)*h.h/(p.IM*h.P))*1800/Math.PI)/10;o.DF=h.g?r3(df):q(df);o.DR=q(df+(p.L2-li)*h.k);o.L4=q(p.L1-Math.max(p.L2,p.L3));return o}
+const valsD=(p,si)=>vals(p,si,inch);
+function stdP(i){const s=STDS[i]||STDS[0],o={};PAR.forEach(([k])=>o[k]=s[k]);return o}
+function sanitize(){const s=STD();PAR.forEach(([k,mn,mx])=>{let v=parseFloat(String(P[k]).replace(",","."));if(!isFinite(v))v=s[k];v=Math.min(mx,Math.max(mn,v));v=k==="Z"?Math.round(v):Math.round(v*1000)/1000;P[k]=v})}
+function rows(){const v=valsD(P),sp=stdP(stdIdx),s=valsD(sp),nk=p=>p.L3>p.L2+.05;return ORDER.filter(vis).map(k=>{const yn=k==="D3"&&!nk(P),sn=k==="D3"&&!nk(sp);return {k,sym:sym(k),desc:dlab(k),std:s[k],you:v[k],calc:CALC.indexOf(k)>=0,yn,sn,same:k==="TH"||(yn&&sn)||(yn===sn&&Math.abs(s[k]-v[k])<1e-6)}})}
+const stdLabel=(s,i)=>thLabel(s.th)+" · "+t(s.src==="utr"?"std_utr":"std_ansi")+" · L1 "+fq("L1",s.L1)+" · Ø"+fq("D2",s.D2)+" · □"+fq("Q",s.Q)+" · Z"+s.Z;
+const desc=()=>t("d_tap")+" "+thLabel(STD().th)+" · "+t("d_"+tool)+(tool==="elica"?" "+fmt(P.AE)+"°":"")+" · Z"+P.Z;
+// ---------- avvisi: [testo, bloccante]
+function warns(){const w=[],v=vals(P),S=STD(),h=TH(S.th),u=x=>wu("L1",x),W=(k,o,hard)=>w.push({k,x:t(k,o),hard:!!hard});
+ const drv=sq()?P.LQ:0,minS=Math.max(10,drv+5),neck=P.L3>P.L2+.05;let short=false;
+ if(P.L3<P.L2-1e-6)W("w_l3a",null,1);
+ if(P.L1-P.L2<minS-1e-6){W("w_l2",{m:u(minS)},1);short=true}else if(P.L1-P.L3<minS-1e-6){W("w_l3b",{m:u(minS)},1);short=true}
+ if(P.LP>P.L2+1e-6){if(!h.g)W("w_lp",null,1);else{const d1=h.D1,body=Math.max(P.LP>P.L3+1e-6||!neck?P.D2:0,neck?P.D3:0),o={a:"Ø"+u(body),b:"Ø"+u(Math.floor(d1*100)/100)};if(P.LP>P.L1-minS+1e-6)W("w_lpl",{m:u(P.L1-minS)},1);else if(body>d1+1e-6){if(!(neck&&P.D3>d1+1e-6))W("w_lpg",o,1)}else if(body>d1-Math.min(.2,.1*h.P))W("w_lpg2",o)}}
+ if(h.g&&P.LP>P.L2+1e-6&&P.LP<=P.L1-minS+1e-6&&(P.L1-P.LP<3*P.D2-1e-6||P.LP>3*P.L2+1e-6))W("w_lpfar",{m:u(Math.round((P.L1-P.LP)*100)/100)});
+ if(v.LI>=Math.min(P.LP,P.L2)-1e-6)W("w_im",{a:u(v.LI)},1);else{const sl=vals(stdP(stdIdx)).LU,lim=h.g?Math.min(sl,6*h.P):Math.min(h.L2e,sl);if(v.LU<lim-.051)W("w_lu",{a:u(v.LU),b:u(lim)})}
+ if(P.IM<1-1e-6)W("w_imlow");
+ {const root=v.DF-2*h.h;if(root<.6*(h.E0-h.h))W("w_taper",{a:"Ø"+u(Math.max(0,Math.floor(root*10)/10))},1);else if(h.k&&P.LP>1.5*S.LP+1e-6)W("w_lpbig",{a:"Ø"+u(v.DF)})}
+ if(neck){const root=h.g?h.D1:v.DR-2*h.h;if(P.D3>root+1e-6)W("w_d3a",{m:"Ø"+u(Math.floor(root*10)/10)},1);else if(P.D3>P.D2+1e-6)W("w_d3c");else if(P.D3<.5*v.DF&&P.D3<Math.min(P.D2,S.D3)-1e-6)W("w_d3b");else if(P.D3<.75*Math.min(root,P.D2)-1e-6&&P.D3<S.D3-1e-6)W("w_d3t",{a:"Ø"+u(P.D3),b:"Ø"+u(Math.floor(Math.min(root,P.D2)*100)/100)})}
+ if(P.D2>v.DR+1e-6&&P.D2>S.D2+1e-6&&S.D2<=v.DR+1e-6)W("w_d2a");else if(P.D2<.5*v.DF&&P.D2<S.D2-1e-6)W("w_d2b");
+ if(sq()){if(P.Q>=P.D2-1e-6)W("w_q",null,1);else if(P.Q>.85*P.D2+1e-6)W("w_q3");else if(P.Q<.6*P.D2-1e-6)W("w_q2");if(!short&&P.LQ>P.L1-Math.max(P.L2,P.L3)-2)W("w_lq",null,1);else if(P.LQ<.7*P.Q-1e-6||P.LQ>Math.max(2.5*P.Q,P.Q+5)+1e-6)W("w_lq2")}
+ {const land=Math.PI*v.DF/P.Z*.5;if(land<Math.min(1.5,.45*v.DF))W("w_z",{z:P.Z,p:u(Math.round(land*10)/10)},1);else if((P.Z<3&&v.DF>=6||Math.PI*v.DF/P.Z>28)&&P.Z<S.Z)W("w_z2",{z:P.Z});if($("f_teeth").value==="int"&&P.Z%2===0)W("w_int",{z:P.Z})}
+ {const nkS=S.L3>S.L2+.05,dm=Math.min(P.D2,neck?P.D3:1e9),ds=neck?Math.min(S.D2,nkS?S.D3:1e9):S.D2,r=P.L1/dm;if(r>15+1e-9&&r>1.15*S.L1/ds+1e-9)W("w_slim",{a:fmt(Math.round(r*10)/10),b:u(dm)})}
+ if($("f_cool").value==="ax"&&$("f_hole").value==="through")W("w_coolth");
+ try{const dv=$("f_date").value;if(dv&&/^\d{4}-\d{2}-\d{2}$/.test(dv)&&dv<new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10))W("w_past")}catch(e){}
+ return w}
+// ---------- pannello
+function buildStd(){const e=$("std");e.innerHTML=[["npt","NPT · ASME B1.20.1"],["g","G · ISO 228-1"],["m","M · ISO 261"],["mf","MF · ISO 261"],["unc","UNC · ASME B1.1"],["unf","UNF · ASME B1.1"],["rc","Rc (BSPT) · ISO 7-1"]].map(([f,l])=>`<optgroup label="${l}">`+STDS.map((s,i)=>TH(s.th).fam===f?`<option value="${i}">${esc(stdLabel(s,i))}</option>`:"").join("")+"</optgroup>").join("");e.value=String(stdIdx);$("std-note").textContent=t(STD().src==="utr"?"note_utr":"note_ansi")}
+function buildSel(){for(const id in SELS){const e=$(id),v=e.value;e.innerHTML=SELS[id].map(([a,k])=>`<option value="${a}">${esc(t(k))}</option>`).join("");e.value=SELS[id].some(x=>x[0]===v)?v:SELS[id][0][0]}$("mat-dl").innerHTML=MATS.map(matL).map(m=>`<option value="${esc(m)}">`).join("")}
+function rng(k,mn,mx,st){return `min="${mn}" max="${mx}" step="${st}"`}
+function buildParams(){const s=stdP(stdIdx),h=[],calcRow=k=>`<div class="p calc" id="p_${k}"><div class="sym">${sym(k)}</div><div></div><div class="num"><input id="n_${k}" readonly tabindex="-1" aria-label="${esc(dlab(k))}"><span>${unit(k)}</span></div><div class="lab"><b>${esc(dlab(k))}</b> · ${t("calc")}</div></div>`,after={IM:["LI","LU","KA"],LP:["DF","DR"],L3:["L4"]};
+ PAR.forEach(([k,mn,mx,st])=>{if(!vis(k))return;h.push(`<div class="p" id="p_${k}"><div class="sym">${sym(k)}</div><input type="range" id="r_${k}" aria-label="${sym(k)} ${esc(dlab(k))}" ${rng(k,mn,mx,st)} value="${P[k]}" oninput="setP('${k}',this.value)"><div class="num"><input id="n_${k}" aria-label="${sym(k)} ${esc(dlab(k))}" inputmode="decimal" value="${fq(k,P[k])}" onchange="setP('${k}',this.value,1)"><span>${unit(k)}</span></div><div class="lab"><b>${esc(dlab(k))}</b> · ${t("std")} <span class="std" role="button" tabindex="0" title="${esc(t("std_tip"))}" onclick="setP('${k}',${s[k]})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setP('${k}',${s[k]})}">${wu(k,s[k])}</span></div></div>`);(after[k]||[]).filter(vis).forEach(c=>h.push(calcRow(c)))});
+ $("params").innerHTML=h.join("")}
+function parseNum(raw,k){let s=String(raw).trim().replace(/\s*(mm|inch(?:es)?|pollici|in|''|’’|”|"|″|°)\s*$/i,m=>{s_u=m.trim().toLowerCase();if(/^(inch|inches|pollici|''|’’|”)$/.test(s_u))s_u="in";return ""});const m=s.match(/^(?:(\d+)[\s-]+)?(\d+)\s*\/\s*(\d+)$/);if(m&&+m[3]>0){if(!s_u)s_u="in";return +(m[1]||0)+m[2]/m[3]}if(!/^[+-]?(\d+([.,]\d*)?|[.,]\d+)$/.test(s))return NaN;return parseFloat(s.replace(",","."))}
+let s_u="";
+function setP(k,raw,typed){try{const p=PAR.find(q=>q[0]===k);if(!p)return;s_u="";let x=typeof raw==="number"?raw:typed?parseNum(raw,k):parseFloat(raw);const n=$("n_"+k);
+ if(!isFinite(x)){if(typed){toast(t("t_bad",{k:sym(k)}));if(n)n.value=fq(k,P[k])}return}
+ if(typed&&typeof raw!=="number"&&isLen(k)&&(s_u==="in"||s_u==='"'||s_u==="″"||(inch&&s_u!=="mm")))x*=IN;
+ let y=Math.min(p[2],Math.max(p[1],x));y=k==="Z"?Math.round(y):Math.round(y*1000)/1000;
+ if(typed&&Math.abs(y-x)>1e-6&&(y===p[1]||y===p[2]))toast(t("t_clamp",{k:sym(k),mn:wu(k,p[1]),mx:wu(k,p[2]),v:wu(k,y)}));
+ if(typed&&inch&&isLen(k)&&s_u!=="mm"){const s0=STD()[k],ri=v=>Math.round(v/IN*1e4);if(ri(y)===ri(s0))y=s0;else if(ri(y)===ri(P[k]))y=P[k]}
+ if(y!==P[k]){const ls=lastSnap;snap("p:"+k);if(k==="L2"){if((lastSnap!==ls||!l2b)&&!(l2b&&l2b.at===P.L2&&l2b.l3===P.L3&&l2b.lp===P.LP))l2b={L2:P.L2,L3:P.L3,LP:P.LP};P.L3=(Math.abs(l2b.L3-l2b.L2)<1e-6||l2b.L3<y)?y:l2b.L3;P.LP=Math.max(2,Math.abs(l2b.LP-l2b.L2)<1e-6?y:TH(STD().th).g?l2b.LP:Math.min(l2b.LP,y));l2b.at=y;l2b.l3=P.L3;l2b.lp=P.LP}P[k]=y}update();if(typed&&n)n.value=fq(k,P[k])}catch(e){fail(e)}}
+function update(){try{const v=valsD(P),s=stdP(stdIdx);
+ PAR.forEach(([k])=>{const r=$("r_"+k),n=$("n_"+k);if(!r)return;if(document.activeElement!==r)r.value=P[k];if(document.activeElement!==n)n.value=fq(k,P[k]);$("p_"+k).classList.toggle("changed",Math.abs(P[k]-s[k])>1e-6)});
+ CALC.forEach(k=>{const e=$("n_"+k);if(e)e.value=v[k]<0?"—":fq(k,v[k])});{const e=$("p_D3");if(e&&e.style)e.style.opacity=P.L3>P.L2+.05?"":".45"}for(const id in SELS)selPrev[id]=$(id).value;
+ const w=warns(),e=$("warn");e.innerHTML=w.map(x=>esc(x.x)).join("<br>");e.classList.toggle("on",w.length>0);
+ save();draw();syncUi()}catch(e){fail(e)}}
+function syncUi(){const on=(id,c)=>{const e=$(id);if(e){e.classList.toggle("on",!!c);e.setAttribute("aria-pressed",c?"true":"false")}};on("t-dritto",tool==="dritto");on("t-elica",tool==="elica");on("u-mm",!inch);on("u-in",inch);on("lang-en",lang==="en");on("lang-it",lang==="it");on("b-ghost",ghost);on("b-pen",penOn);
+ $("b-ghost").textContent=t(ghost?"ghost_on":"ghost");$("b-pen").textContent=t(penOn?"pen_on":"pen");$("b-undo").disabled=!hist.length;$("b-redo").disabled=!redo.length;$("b-clear").disabled=!strokes.length;
+ if(mineN<0){try{mineN=mineGet().length}catch(e){mineN=0}}const n=mineN;$("b-mine").textContent=t("mn_b")+(n?" · "+n:"");noteCnt()}
+function noteCnt(){const n=$("f_note").value.length,e=$("note-cnt");e.textContent=n+" / 600";e.classList.toggle("over",n>=600)}
+function fail(e){try{console.error(e)}catch(_){}try{toast(t("t_err"))}catch(_){}}
+// ---------- stato, ANNULLA, memoria
+function state(){const f={};FIELDS.forEach(k=>f[k]=$(k).value);const s={};for(const id in SELS)s[id]=$(id).value;return {v:1,tool,std:stdIdx,sid:sidOf(STD()),P:Object.assign({},P),s,f,strokes,lang,inch:inch?1:0,rc:reqCode}}
+function apply(d,keepForm){if(!d||typeof d!=="object")return false;l2b=null;tool=d.tool==="elica"?"elica":"dritto";stdIdx=Math.max(0,Math.min(STDS.length-1,parseInt(d.std,10)||0));if(typeof d.sid==="string"){const j=STDS.findIndex(s=>sidOf(s)===d.sid);if(j>=0)stdIdx=j}P=stdP(stdIdx);if(d.P&&typeof d.P==="object")PAR.forEach(([k])=>{if(Object.prototype.hasOwnProperty.call(d.P,k))P[k]=d.P[k]});sanitize();
+ if(d.s&&typeof d.s==="object")for(const id in SELS){const v=d.s[id];$(id).value=typeof v==="string"&&SELS[id].some(x=>x[0]===v)?v:SELS[id][0][0]}
+ if(!keepForm&&d.f&&typeof d.f==="object")FIELDS.forEach(k=>{const v=d.f[k];if(typeof v==="string")$(k).value=v.slice(0,$(k).maxLength>0?$(k).maxLength:600).replace(/[\uD800-\uDBFF]$/,"")});
+ strokes=Array.isArray(d.strokes)?d.strokes.filter(s=>Array.isArray(s)&&s.length>1&&s.every(q=>Array.isArray(q)&&q.length===2&&typeof q[0]==="number"&&typeof q[1]==="number"&&isFinite(q[0])&&isFinite(q[1]))).slice(0,400):[];
+ if(typeof d.rc==="string"&&/^M-[\w-]{6,24}$/.test(d.rc))reqCode=d.rc;else if(!keepForm)reqCode="";return true}
+function snap(key,form){const now=Date.now();if(key&&key===lastSnap.k&&now-lastSnap.t<1500){lastSnap.t=now;return}lastSnap={k:key||"",t:now};{const s=state();s.ff=form?1:0;hist.push(JSON.stringify(s))}if(hist.length>80)hist.shift();redo.length=0}
+function restore(js){const d=JSON.parse(js);apply(d,!d.ff);buildStd();buildParams();update();redrawPen()}
+function undo(){penEnd();if(!hist.length)return;try{const j=hist.pop(),c=state();c.ff=JSON.parse(j).ff?1:0;redo.push(JSON.stringify(c));lastSnap={k:"",t:0};restore(j);toast(t("undo_done"))}catch(e){fail(e)}}
+function redoIt(){cur=null;curId=null;if(!redo.length)return;try{const j=redo.pop(),c=state();c.ff=JSON.parse(j).ff?1:0;hist.push(JSON.stringify(c));lastSnap={k:"",t:0};restore(j);toast(t("redo_done"))}catch(e){fail(e)}}
+function save(){if(!booted)return;try{localStorage.setItem(KEY,JSON.stringify(state()))}catch(e){if(!saveWarned){saveWarned=true;setTimeout(()=>{try{toast(t("t_nosave"))}catch(_){}},5000)}}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&apply(d)){if(d.lang==="it"||d.lang==="en")lang=d.lang;inch=!!d.inch;return true}}catch(e){}return false}
+const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/"))));
+function link(lite){let d=state();if(lite===true){const sp=stdP(stdIdx),pp={},ss={};PAR.forEach(([k])=>{if(Math.abs(P[k]-sp[k])>1e-6)pp[k]=P[k]});for(const id in SELS)if(d.s[id]!==SELS[id][0][0])ss[id]=d.s[id];d={tool,sid:d.sid,P:pp,s:ss,lang,inch:d.inch,rc:reqCode}}else if(lite){d.strokes=[]}else d.strokes=d.strokes.map(s=>s.map(q=>[Math.round(q[0]*2000)/2000,Math.round(q[1]*2000)/2000]));return location.href.split("#")[0].split("?")[0]+"#d="+b64e(JSON.stringify(d))}
+function fromHash(){const m=location.hash.match(/[#&]d=([^&]+)/);if(!m)return false;const clean=()=>{try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}};try{let h=m[1];try{h=decodeURIComponent(h)}catch(e){}const d=JSON.parse(b64d(h.replace(/[^A-Za-z0-9_-]/g,"")));if(d&&typeof d==="object"&&!Array.isArray(d)&&d.P&&typeof d.P==="object"&&(typeof d.sid==="string"?STDS.some(s=>sidOf(s)===d.sid):Number.isInteger(d.std)&&d.std>=0&&d.std<STDS.length)&&apply(d)){if(d.lang==="it"||d.lang==="en")lang=d.lang;inch=!!d.inch;clean();return true}}catch(e){}clean();setTimeout(()=>toast(t("t_link")),300);return false}
+function toast(msg,fn){const e=$("toast");if(!e)return;$("toast-t").textContent=msg;toastFn=fn||null;$("toast-b").style.display=fn?"":"none";$("toast-b").textContent=t("t_undo");e.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("on"),fn?7000:4500)}
+function toastAct(){$("toast").classList.remove("on");const f=toastFn;toastFn=null;if(f)f()}
+// ---------- scelte
+function setTool(k){if(k===tool)return;snap();tool=k;buildParams();update();toast(t("t_tool"),undo)}
+function setStd(i,user){if(user&&(parseInt(i,10)||0)===stdIdx){const s0=stdP(stdIdx);if(PAR.every(([k])=>P[k]===s0[k]))return}l2b=null;lastSnap={k:"",t:0};if(user)snap();stdIdx=Math.max(0,Math.min(STDS.length-1,parseInt(i,10)||0));P=stdP(stdIdx);buildStd();buildParams();update();if(user)toast(t("t_std"),undo)}
+function setUnit(i){inch=!!i;buildStd();buildParams();update()}
+function setLang(l){lang=l==="it"?"it":"en";document.documentElement.lang=lang;document.querySelectorAll("[data-t]").forEach(e=>{e.textContent=t(e.getAttribute("data-t"))});buildSel();buildStd();buildParams();update();if($("dlg").classList.contains("on"))showSend();if($("mine").classList.contains("on"))mineList()}
+function selChange(){const s=state();s.s=Object.assign({},s.s,selPrev);s.ff=0;hist.push(JSON.stringify(s));if(hist.length>80)hist.shift();redo.length=0;lastSnap={k:"",t:0};buildParams();update()}
+function resetAll(){{const s0=stdP(stdIdx);if(PAR.every(([k])=>P[k]===s0[k]))return}l2b=null;snap();P=stdP(stdIdx);buildParams();update();toast(t("t_reset"),undo)}
+function toggleGhost(){ghost=!ghost;update()}
+function newReq(){penEnd();l2b=null;snap("",1);reqCode="";["f_ref","f_qty","f_date","f_app","f_tol","f_coat","f_note"].forEach(k=>$(k).value="");strokes=[];P=stdP(stdIdx);buildParams();update();redrawPen();toast(t("t_new"),undo)}
+function forgetMe(){if(!confirm(t("forget_q")))return;l2b=null;cur=null;curId=null;lastSnap={k:"",t:0};try{localStorage.removeItem(KEY)}catch(e){}try{const a=mineGet();if(a.length)mineSet(a.map(d=>{if(d.d.f&&typeof d.d.f==="object")PERS.forEach(k=>delete d.d.f[k]);return d}))}catch(e){}FIELDS.forEach(k=>$(k).value="");strokes=[];hist=[];redo=[];reqCode="";P=stdP(stdIdx);buildParams();update();redrawPen();toast(t("t_forget"))}
+function newCode(){const d=new Date(),z=n=>String(n).padStart(2,"0");return "M-"+String(d.getFullYear()).slice(2)+z(d.getMonth()+1)+z(d.getDate())+"-"+z(d.getHours())+z(d.getMinutes())+"-"+("00"+Math.floor(Math.random()*1000)).slice(-3)}
+function ensureCode(){if(!reqCode){reqCode=newCode();save();draw()}}
+// ---------- geometria: metà superiore del profilo, da x=0 (fondo gambo) a x=L1 (punta)
+function geo(p,si,drive){const s=STDS[si]||STDS[0],h=TH(s.th),v=vals(p,si),L1=Math.max(1,p.L1),L2=Math.max(.5,Math.min(p.L2,L1-1)),L3=Math.max(L2,Math.min(p.L3,L1-1)),LI=Math.max(.05,Math.min(v.LI,L2-.05));
+ const rF=Math.max(.6,v.DF/2),xT=L1-L2,xS=L1-L3,xC=L1-LI,rM=x=>rF+(xC-x)*h.k/2,rTip=Math.max(.3,rM(xC)-h.h*(s.cd||1)),rB=rM(xT),r2=Math.max(.5,p.D2/2),r3n=Math.max(.4,p.D3/2),hasSq=drive==="sq",LQ=hasSq?Math.max(.5,Math.min(p.LQ,xS-.5)):0,q2=Math.min(Math.max(.4,p.Q/2),r2);
+ return {h,v,L1,L2,L3,LI,rF,xT,xS,xC,rM,rTip,rB,r2,r3n,hasSq,LQ,q2,neck:L3-L2>.05}}
+function profile(G){const pts=[],c=Math.min(.4,G.r2*.3);if(G.hasSq&&G.LQ>0){const cq=Math.min(.4,G.q2*.3);pts.push([0,0],[0,G.q2-cq],[cq,G.q2],[G.LQ,G.q2],[G.LQ,G.r2])}else pts.push([0,0],[0,G.r2-c],[c,G.r2]);
+ pts.push([G.xS,G.r2]);if(G.neck)pts.push([G.xS,G.r3n],[G.xT,G.r3n]);
+ const bc=Math.min(.6*G.h.h,G.L2*.1,Math.max(0,G.xC-G.xT));pts.push([G.xT,Math.max(.2,G.rB-bc)],[G.xT+bc,G.rM(G.xT+bc)],[G.xC,G.rM(G.xC)],[G.L1,G.rTip],[G.L1,0]);return pts}
+// ---------- il foglio A4 (297 x 210) in SVG
+const NS="http://www.w3.org/2000/svg",FF="Avenir Next, Helvetica Neue, Helvetica, Arial, sans-serif",NAVY="#11427A",INK="#0A0A0A",GREY="#6B7684",PHANTOM="3 .6 .3 .6 .3 .6",AXIS="5 .8 .4 .8",W1=.35,W2=.18;
+const FV=k=>$(k).value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F￾￿]/g," ").trim();
+const cwE=c=>c.length>1||c>"←"?1:/[ .,:;'|!ijlIt()\[\]\/-]/.test(c)?.34:/[WM@%]/.test(c)?.95:/[A-ZÀ-Þmw&#]/.test(c)?.74:.56,wE=s=>Array.from(String(s)).reduce((a,c)=>a+cwE(c),0)/.56;
+const dloc=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);if(!m)return s;try{const d=new Date(2000,0,1);d.setFullYear(+m[1],m[2]-1,+m[3]);return isFinite(d)&&d.getMonth()===m[2]-1&&d.getDate()===+m[3]?d.toLocaleDateString(loc()):s}catch(e){return s}};
+function el(n,a,tx){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(tx!=null)e.textContent=tx;return e}
+function txt(g,x,y,s,size,o){o=o||{};const a={x:(+x).toFixed(2),y:(+y).toFixed(2),"font-size":size,"font-family":FF,"font-weight":o.w||500,fill:o.c||INK,"text-anchor":o.a||"start","letter-spacing":o.ls||0};if(o.tr)a.transform=o.tr;const e=el("text",a,String(s));g.appendChild(e);return e}
+function line(g,x1,y1,x2,y2,w,c,dash){const a={x1:(+x1).toFixed(2),y1:(+y1).toFixed(2),x2:(+x2).toFixed(2),y2:(+y2).toFixed(2),stroke:c||INK,"stroke-width":w};if(dash)a["stroke-dasharray"]=dash;g.appendChild(el("line",a))}
+function rect(g,x,y,w,h,o){o=o||{};g.appendChild(el("rect",{x,y,width:Math.max(0,w),height:Math.max(0,h),fill:o.f||"none",stroke:o.s||"none","stroke-width":o.sw||0}))}
+function arrow(g,x,y,ang,c){const a=1.7,b=.42,p=[[0,0],[-a,b],[-a,-b]].map(([u,v])=>(x+u*Math.cos(ang)-v*Math.sin(ang)).toFixed(2)+","+(y+u*Math.sin(ang)+v*Math.cos(ang)).toFixed(2));g.appendChild(el("path",{d:"M"+p.join("L")+"Z",fill:c}))}
+const tw=(s,size)=>String(s).length*size*.56;
+function dimH(g,x1,x2,y,ya,yb,label,ch,lf){const c=ch?NAVY:INK,o={c,w:ch?800:500,a:"middle"},d=y<Math.min(ya,yb)?-1:1;line(g,x1,ya,x1,y+d,W2,c);line(g,x2,yb,x2,y+d,W2,c);
+ const wide=x2-x1>=4.2;if(wide){line(g,x1,y,x2,y,W2,c);arrow(g,x2,y,0,c);arrow(g,x1,y,Math.PI,c)}else{line(g,x1-4,y,x2+4,y,W2,c);arrow(g,x1,y,0,c);arrow(g,x2,y,Math.PI,c)}
+ const lw=tw(label,2.6);if(wide&&x2-x1>lw+3)txt(g,(x1+x2)/2,y-1,label,2.6,o);else{const xr=x2+(wide?1.5:5);if(lf||xr+lw>203){o.a="end";txt(g,x1-(wide?1.5:5),y-1,label,2.6,o)}else{o.a="start";txt(g,xr,y-1,label,2.6,o)}}}
+function dimV(g,x,y1,y2,xa,label,ch){const c=ch?NAVY:INK,d=x<xa?-1:1;line(g,xa,y1,x+d,y1,W2,c);line(g,xa,y2,x+d,y2,W2,c);const tall=Math.abs(y2-y1)>=4.2;
+ if(tall){line(g,x,y1,x,y2,W2,c);arrow(g,x,y1,-Math.PI/2,c);arrow(g,x,y2,Math.PI/2,c)}else{line(g,x,y1-4,x,y2+4,W2,c);arrow(g,x,y1,Math.PI/2,c);arrow(g,x,y2,-Math.PI/2,c)}
+ const ym=(y1+y2)/2,tx=x+d*1.2+(d>0?2:0);txt(g,tx,ym,label,2.6,{c,w:ch?800:500,a:"middle",tr:`rotate(-90 ${tx.toFixed(2)} ${ym.toFixed(2)})`})}
+function wrap(s,n){const out=[];let l="";String(s).split(/\s+/).forEach(w=>{while(wE(w)>n){if(l){out.push(l);l=""}const a=Array.from(w);let u=0,c=0;while(c<a.length&&u+cwE(a[c])/.56<=n){u+=cwE(a[c])/.56;c++}c=Math.max(1,c);out.push(a.slice(0,c).join(""));w=a.slice(c).join("")}if(!w)return;if(wE((l+" "+w).trim())>n&&l){out.push(l);l=w}else l=(l+" "+w).trim()});if(l)out.push(l);return out}
+function drawPart(g,G,X,Y,sc,ghostMode){const pts=profile(G);let d="";pts.forEach((q,i)=>d+=(i?"L":"M")+X(q[0]).toFixed(2)+","+Y(q[1]).toFixed(2));pts.slice().reverse().forEach(q=>d+="L"+X(q[0]).toFixed(2)+","+Y(-q[1]).toFixed(2));d+="Z";
+ if(ghostMode){g.appendChild(el("path",{d,fill:"none",stroke:NAVY,"stroke-width":.25,"stroke-dasharray":PHANTOM,"stroke-linejoin":"round"}));return}
+ g.appendChild(el("path",{d,fill:"#fff",stroke:INK,"stroke-width":W1,"stroke-linejoin":"round"}));
+ // quadro: spigoli del piano frontale e croce sottile
+ if(G.hasSq&&G.LQ>0){const w=Math.sqrt(Math.max(0,G.r2*G.r2-G.q2*G.q2)),e=w<G.q2-.05&&w>.2?w:G.q2;const cq=Math.min(.4,G.q2*.3),x0=Math.max(0,e-(G.q2-cq));if(e<G.q2){line(g,X(x0),Y(e),X(G.LQ),Y(e),W2);line(g,X(x0),Y(-e),X(G.LQ),Y(-e),W2)}line(g,X(x0),Y(e),X(G.LQ),Y(-e),W2);line(g,X(x0),Y(-e),X(G.LQ),Y(e),W2);line(g,X(G.LQ),Y(G.r2),X(G.LQ),Y(-G.r2),W1)}
+ if(G.neck){line(g,X(G.xS),Y(Math.min(G.r2,G.r3n)),X(G.xS),Y(-Math.min(G.r2,G.r3n)),W1)}
+ line(g,X(G.xT),Y(Math.min(G.rB,G.neck?G.r3n:G.r2)),X(G.xT),Y(-Math.min(G.rB,G.neck?G.r3n:G.r2)),W1);
+ // creste del filetto (linee sottili) e fondo del filetto
+ const bcF=Math.min(.6*G.h.h,G.L2*.1,Math.max(0,G.xC-G.xT)),rSh=x=>Math.max(.2,G.rB-bcF+Math.max(0,x-G.xT)),P_=G.h.P,nth=Math.max(1,Math.ceil(.55/(P_*sc)));let j=0;for(let x=G.xC;x>=G.xT+.2*P_;x-=P_){if(j++%nth===0){const r=Math.min(G.rM(x),rSh(x));line(g,X(x),Y(r),X(x),Y(-r),.13)}}
+ j=0;for(let x=G.xC+P_;x<G.L1-.2*P_;x+=P_){if(j++%nth===0){const r=G.rM(G.xC)-(x-G.xC)*(G.rM(G.xC)-G.rTip)/G.LI;line(g,X(x),Y(r),X(x),Y(-r),.13)}}
+ [1,-1].forEach(sg=>{line(g,X(G.xT),Y(sg*(G.rB-G.h.h)),X(G.xC),Y(sg*(G.rM(G.xC)-G.h.h)),.13)});
+ line(g,X(G.xC),Y(G.rM(G.xC)),X(G.xC),Y(-G.rM(G.xC)),W2);
+ // scanalature
+ const Z=Math.max(2,Math.min(10,Math.round(G.v.Z))),gw=.42*2*Math.PI/Z,ro=Math.min(Math.max(2,.9*G.rB),G.xT-G.LQ-1),xE=Math.max(G.LQ+.5,G.xT-Math.max(0,ro)),rE=x=>x>=G.xT?G.rM(Math.min(x,G.xC))*(x>G.xC?1-(x-G.xC)/G.LI*(1-G.rTip/G.rM(G.xC)):1):x>=G.xS?(G.neck?G.r3n:G.r2):G.r2;
+ if(tool==="elica"&&!drawPart.straight){const k=Math.tan(Math.max(1,Math.min(60,G.v.AE))*Math.PI/180)/G.rF;for(let i=0;i<Z;i++)[0,gw].forEach((off,e)=>{let dd="",on=false;for(let x=G.L1;x>=xE;x-=.2){const th=.5+i*2*Math.PI/Z+off+k*(G.L1-x),fade=x<G.xT?Math.max(0,(x-xE)/(G.xT-xE||1)):1,r=(x>=G.xT?Math.min(rE(x),rSh(x)):Math.min(rE(x),G.rB-bcF))*.98;if(Math.cos(th)>.05&&fade>0&&!(x<G.xT&&(G.neck?G.r3n:G.r2)<G.rB-bcF-.01)){dd+=(on?"L":"M")+X(x).toFixed(2)+","+Y(-r*Math.sin(th)*(x<G.xT?(.5+.5*fade):1)).toFixed(2);on=true}else on=false}if(dd)g.appendChild(el("path",{d:dd,fill:"none",stroke:INK,"stroke-width":e?W2:.28,"stroke-linecap":"round"}))})}
+ else for(let i=0;i<Z;i++){let a=.35+i*2*Math.PI/Z,b=a+gw;if(Math.cos(a)<.08)continue;if(Math.cos(b)<.08){a=Math.atan2(Math.sin(a),Math.cos(a));b=Math.acos(.08);if(Math.sin(b)-Math.sin(a)<.25)continue}const sa=Math.sin(a),sb=Math.sin(b),sm=Math.sin((a+b)/2),edge=s=>[G.L1,G.xC,G.xT+bcF,G.xT].map(x=>[x,Math.sign(s||1)*Math.min(rE(x)*.985*Math.abs(s),x===G.xT?rSh(x):1e9)]),A=edge(sa),B=edge(sb),rb=(G.neck?G.r3n:G.r2)*.985,cl=y=>Math.sign(y)*Math.min(Math.abs(y),rb),a2=cl(A[3][1]),b2=cl(B[3][1]),open=Math.abs(A[3][1])>=rb&&Math.abs(B[3][1])>=rb&&A[3][1]*B[3][1]>0,xR=G.neck&&G.r2<G.r3n?Math.max(xE,G.xS):xE,rr=Math.min(rE(xR),rb/.985,G.rB)*.9,pt=q=>X(q[0]).toFixed(2)+","+Y(q[1]).toFixed(2);
+  let dd="M"+A.map(pt).join("L");if(!open){dd+="L"+pt([G.xT,a2])+"Q"+X((G.xT+xR)/2).toFixed(2)+","+Y(Math.min(rr,Math.abs(a2))*Math.sign(sa||1)).toFixed(2)+" "+X(xR).toFixed(2)+","+Y(rr*sm).toFixed(2)+"Q"+X((G.xT+xR)/2).toFixed(2)+","+Y(Math.min(rr,Math.abs(b2))*Math.sign(sb||1)).toFixed(2)+" "+pt([G.xT,b2])}dd+="L"+B.slice().reverse().map(pt).join("L")+"Z";
+  g.appendChild(el("path",{d:dd,fill:"#fff",stroke:INK,"stroke-width":.25,"stroke-linejoin":"round"}))}
+ // refrigerante interno: foro assiale tratteggiato
+ const co=$("f_cool").value;if(co){const dh=Math.min(Math.max(.5,.12*G.r2*2,.5/sc)/2,.5*Math.min(G.r2,G.rTip,G.neck?G.r3n:1e9,G.hasSq&&G.LQ>0?G.q2:1e9)),xe=co==="ax"?G.L1:G.xC-G.h.P;[1,-1].forEach(sg=>line(g,X(0),Y(sg*dh),X(xe),Y(sg*dh),W2,INK,"1.2 .8"))}
+ line(g,X(-3/sc*1),Y(0),X(G.L1)+3,Y(0),W2,INK,AXIS)}
+function draw(){const svg=$("svg");while(svg.firstChild)svg.removeChild(svg.firstChild);const g=el("g",{id:"sheet"});svg.appendChild(g);
+ const s=STD(),sp=stdP(stdIdx),v=valsD(P),sv=valsD(sp),R=rows(),W=warns(),hard=W.some(x=>x.hard),drive=$("f_drive").value,chg=k=>Math.abs(P[k]-sp[k])>1e-6,any=PAR.some(([k])=>vis(k)&&chg(k)),lab=(k,val)=>sym(k)+" "+fq(k,val==null?P[k]:val)+(val==null&&chg(k)?" *":"");
+ rect(g,0,0,297,210,{f:"#fff"});rect(g,6,6,285,198,{s:NAVY,sw:.5});rect(g,10,10,277,190,{s:NAVY,sw:.25});
+ for(let k=0;k<6;k++){const x=6+k*285/6;if(k){line(g,x,6,x,10,.25,NAVY);line(g,x,200,x,204,.25,NAVY)}txt(g,x+285/12,9.2,String(k+1),2.4,{a:"middle",w:600,c:NAVY});txt(g,x+285/12,203.2,String(k+1),2.4,{a:"middle",w:600,c:NAVY})}
+ for(let k=0;k<4;k++){const y=6+k*198/4;if(k){line(g,6,y,10,y,.25,NAVY);line(g,287,y,291,y,.25,NAVY)}txt(g,8,y+198/8+.9,"ABCD"[k],2.4,{a:"middle",w:600,c:NAVY});txt(g,289,y+198/8+.9,"ABCD"[k],2.4,{a:"middle",w:600,c:NAVY})}
+ // approvazione cliente
+ const ax=13,ay=13,aw=56,ah=18;rect(g,ax,ay,aw,ah,{s:NAVY,sw:.3});["s_appr","s_date","s_sign"].forEach((k,i)=>{const y=ay+i*ah/3;if(i)line(g,ax,y,ax+aw,y,.2,NAVY);txt(g,ax+1.5,y+4,t(k),2.5,{w:700,c:NAVY,ls:.2})});
+ // filetto in grande
+ txt(g,74,19.5,thLabel(s.th),7,{w:800,ls:-.1});txt(g,74,24.6,(h=>NORM[h.fam]+" · "+(h.fam==="npt"?t("s_taper"):h.fam==="rc"?t("s_taper")+" · "+h.tpi+" "+t("thr_fil")+"/1″":h.fam==="g"?t("s_par")+" · "+h.tpi+" "+t("thr_fil")+"/1″":h.fam==="unc"||h.fam==="unf"?t("s_uni")+" · "+h.tpi+" "+t("thr_fil")+"/1″":t("s_met")+" · P "+fmt(h.P)+" mm"))(TH(s.th))+" · "+t("d_"+tool)+" · Z"+P.Z+(chg("Z")?" *":""),2.8,{c:GREY});
+ if(hard)txt(g,74,29.4,t("s_bad"),2.6,{w:800,c:"#B3261E",ls:.1});
+ // DATI MASCHIO
+ const sx=208,sy=13,sw=76,rh=4.75,cols=[0,8,40,57,76];rect(g,sx,sy,sw,rh+.6,{f:NAVY});[["s_specs",0],["s_std",2],["s_you",3]].forEach(([k,c])=>txt(g,sx+cols[c]+1.2,sy+3.7,t(k),2.4,{w:700,c:"#fff",ls:.15}));
+ R.forEach((r,i)=>{const y=sy+rh+.6+i*rh,fs=r.k==="TH"?1.95:2.3,f=x=>r.k==="TH"?thLabel(x):r.calc?"("+wu(r.k,x)+")":wu(r.k,x);txt(g,sx+1.2,y+3.4,r.sym,2.4,{w:800});txt(g,sx+cols[1]+1.2,y+3.4,r.desc,2.4);txt(g,sx+cols[2]+1.2,y+3.4,r.sn?"—":f(r.std),fs);if(!r.same&&!r.calc)rect(g,sx+cols[3],y,cols[4]-cols[3],rh,{f:"#EEF3F9"});txt(g,sx+cols[3]+1.2,y+3.4,r.yn?"—":f(r.you)+(!r.same&&!r.calc?" *":""),fs,{w:r.same||r.calc?500:800,c:r.same?GREY:NAVY});line(g,sx,y+rh,sx+sw,y+rh,.15,NAVY)});
+ const syb=sy+rh+.6+R.length*rh;[0,2,3,4].forEach(c=>line(g,sx+cols[c],sy,sx+cols[c],syb,.25,NAVY));line(g,sx+cols[1],sy+rh+.6,sx+cols[1],syb,.25,NAVY);rect(g,sx,sy,sw,syb-sy,{s:NAVY,sw:.3});
+ let ly=syb+4.5;if(ghost&&any){line(g,sx,ly,sx+8,ly,.25,NAVY,PHANTOM);txt(g,sx+10,ly+.8,t("s_leg1"),2.4,{c:GREY});ly+=4}
+ rect(g,sx,ly-2.2,8,3.2,{f:"#EEF3F9"});txt(g,sx+4,ly+.4,"8 *",2.3,{a:"middle",w:800,c:NAVY});txt(g,sx+10,ly+.5,t("s_leg2")+" · "+t("s_calc"),2.4,{c:GREY});ly+=5.5;
+ // scelte
+ [["f_drive"],["f_teeth"],["f_cool"],["f_hole"],["f_toolmat"]].forEach(([id])=>{const e=$(id),o=e.options[e.selectedIndex];txt(g,sx,ly,t(id)+":",2.2,{w:700,c:NAVY,ls:.1});txt(g,sx+tw(t(id)+":",2.2)*1.32+2,ly,o?o.textContent:"",2.4);ly+=4});
+ if(ly<150){txt(g,sx,159,t("claim1"),4.6,{w:800,ls:-.1});txt(g,sx,165,t("claim2"),4.6,{w:800,c:NAVY,ls:-.1})}
+ // area del disegno: x 13-203, y 34-166
+ const DX0=13,DX1=203,DY0=34,DY1=166,G=geo(P,stdIdx,drive),Gs=geo(sp,stdIdx,"sq"),gh=ghost&&any,Lmax=gh?Math.max(G.L1,Gs.L1):G.L1,rMx=Math.max(G.rB,G.r2,G.neck?G.r3n:0,gh?Math.max(Gs.rB,Gs.r2,Gs.neck?Gs.r3n:0):0),Dmax=2*rMx;
+ const fit=Math.min((DX1-DX0-48)/Lmax,(DY1-DY0-62)/Dmax),sc=[10,5,4,3,2,1.5,1,.5,.4,.25,.2,.1].find(q=>q<=fit+1e-9)||.1,ox=DX0+22+((DX1-DX0-48)-Lmax*sc)/2+(Lmax-G.L1)*sc,cy=(DY0+DY1)/2+3,X=x=>ox+x*sc,Y=y=>cy-y*sc;
+ if(gh){const o2=ox+(G.L1-Gs.L1)*sc;drawPart(g,Gs,x=>o2+x*sc,Y,sc,true)}
+ drawPart(g,G,X,Y,sc,false);
+ // quote
+ const top=Y(rMx),bot=Y(-rMx),l1=top-8,l2=top-15,l3=top-22,b1=Math.max(bot+8,cy+tw("Df Ø"+fq("DF",v.DF),2.6)/2+3.2),b2=b1+7;
+ dimH(g,X(G.xT),X(G.L1),l1,Y(G.rB),Y(G.rTip),lab("L2"),chg("L2"));
+ if(G.neck)dimH(g,X(G.xS),X(G.L1),l2,Y(G.r2),Y(G.rTip),lab("L3"),chg("L3"));
+ dimH(g,X(0),X(G.L1),l3,Y(G.hasSq?G.q2:G.r2),Y(G.rTip),lab("L1"),chg("L1"));
+ if(G.hasSq&&G.LQ>0){const far=X(G.LQ)+tw(lab("LQ"),2.6)+8<X(G.xT);dimH(g,X(0),X(G.LQ),l1,Y(G.q2),Y(G.r2),lab("LQ"),chg("LQ"),!far||(G.neck&&X(G.LQ)+tw(lab("LQ"),2.6)+(X(G.LQ)-X(0)>=4.2?3:6.5)>X(G.xS)));txt(g,X(G.LQ/2),far&&!(G.neck&&G.r3n>G.r2&&X(G.xS)<X(G.LQ/2)+tw("□ "+fq("Q",P.Q)+" *",2.6)/2+1)?Y(-Math.max(G.r2,gh?Gs.r2:0))+5:b1+5,"□ "+fq("Q",P.Q)+(chg("Q")?" *":""),2.6,{a:"middle",c:chg("Q")?NAVY:INK,w:chg("Q")?800:500})}
+ {const lp=Math.max(.3,Math.min(P.LP,G.L1)),imC=chg("IM");dimH(g,X(G.xC),X(G.L1),b1,Y(-G.rM(G.xC)),Y(-G.rTip),"LI "+fq("LI",v.LI)+(imC?" *":""),imC);{const xl=G.L1-lp,rl=xl>=G.xT?G.rM(xl):G.neck&&xl>=G.xS?G.r3n:G.r2;dimH(g,X(xl),X(G.L1),b2,Y(-rl),Y(-G.rTip),lab("LP"),chg("LP"))}}
+ dimV(g,Math.min(X(0),gh?ox+(G.L1-Gs.L1)*sc:X(0))-8,Y(G.r2),Y(-G.r2),X(G.hasSq?G.LQ:0),"D2 Ø"+fq("D2",P.D2)+(chg("D2")?" *":""),chg("D2"));
+ dimV(g,X(G.L1)+9,Y(G.rF),Y(-G.rF),X(G.xC),"Df Ø"+fq("DF",v.DF),false);
+ if(G.neck){const s3="D3 Ø"+fq("D3",P.D3)+(chg("D3")?" *":""),o3={a:"middle",c:chg("D3")?NAVY:INK,w:chg("D3")?800:500};const w3=tw(s3,2.6),xp=X(G.L1-Math.max(.3,Math.min(P.LP,G.L1)));if((G.xT-G.xS)*sc<w3+2){const xr=X(G.xT)-1,x3=xp>xr-w3-.6&&xp<xr+.6?xp-1.1:xr,y3=Y(-Math.max(G.r2,G.r3n))+4;rect(g,x3-w3-.5,y3-2.3,w3+1,3.1,{f:"#fff"});o3.a="end";txt(g,x3,y3,s3,2.6,o3)}else{const x3=X((G.xS+G.xT)/2),hit=xp>x3-w3/2-.6&&xp<x3+w3/2+.6;const y3=hit?Y(G.r3n)-1.6:Y(-G.r3n)+4;if(gh)rect(g,x3-w3/2-.5,y3-2.3,w3+1,3.1,{f:"#fff"});txt(g,x3,y3,s3,2.6,o3)}}
+ txt(g,DX0+1,DY1-1,t("s_prof",{u:inch?"in":"mm",n:NORM[TH(s.th).fam]}),2.3,{c:GREY});txt(g,DX0+1,DY1-4.2,t("s_draft"),2.3,{c:GREY});
+ // cartiglio
+ const cx=13,cyy=170,cw=271,ch=28;rect(g,cx,cyy,cw,ch,{s:NAVY,sw:.3});[58,150,212].forEach(x=>line(g,cx+x,cyy,cx+x,cyy+ch,.25,NAVY));
+ txt(g,cx+3,cyy+8,"UTR TIBERTI",6,{w:800,c:NAVY,ls:-.1});txt(g,cx+3,cyy+13,"Via A. Bernocchi, 7 · 25069 Villa Carcina (BS)",2.1,{c:GREY});txt(g,cx+3,cyy+16.5,"Tel. +39 030 8982261 · info@utr.it · utr.it",2.1,{c:GREY});txt(g,cx+3,cyy+24,"UTR SKETCH · "+t("d_tap")+" · v"+VERSION,2.1,{c:GREY});
+ const cell=(x,y,k,val,w,big)=>{txt(g,x,y,t(k),1.9,{w:700,c:NAVY,ls:.15});let s2=String(val||"—");{const bud=w/((big?3.2:2.6)*.56);if(wE(s2)>bud){const a2=Array.from(s2);let u2=0,j2=0;while(j2<a2.length&&u2+cwE(a2[j2])/.56<=bud-1.7){u2+=cwE(a2[j2])/.56;j2++}s2=a2.slice(0,Math.max(1,j2)).join("")+"…"}}txt(g,x,y+(big?4.4:3.8),s2,big?3.2:2.6,{w:big?800:600})};
+ const F=FV;line(g,cx+58,cyy+10,cx+212,cyy+10,.2,NAVY);line(g,cx+58,cyy+19,cx+212,cyy+19,.2,NAVY);
+ cell(cx+60,cyy+3,"s_desc",desc(),90,1);cell(cx+60,cyy+12.5,"s_mat",F("f_material"),90);cell(cx+60,cyy+21.5,"s_coat",F("f_coat")||"—",42);cell(cx+105,cyy+21.5,"s_tol",F("f_tol")||"—",44);
+ cell(cx+152,cyy+3,"s_cust",[F("f_company"),F("f_name")].filter(Boolean).join(" · "),59);cell(cx+152,cyy+12.5,"s_ref",F("f_ref"),59);cell(cx+152,cyy+21.5,"s_qty",F("f_qty"),28);cell(cx+182,cyy+21.5,"s_deliv",dloc(F("f_date")),28);
+ line(g,cx+212,cyy+9.3,cx+cw,cyy+9.3,.2,NAVY);line(g,cx+212,cyy+18.6,cx+cw,cyy+18.6,.2,NAVY);line(g,cx+242,cyy+9.3,cx+242,cyy+18.6,.2,NAVY);
+ cell(cx+214,cyy+3,"s_code",reqCode||"—",56);cell(cx+214,cyy+12.3,"s_date",new Date().toLocaleDateString(loc()),27);cell(cx+244,cyy+12.3,"s_scale",sc>=1?fmt(sc)+":1":"1:"+fmt(Math.round(100/sc)/100),26);
+ {const n=F("f_note");txt(g,cx+214,cyy+21.6,t("s_notes"),1.9,{w:700,c:NAVY,ls:.15});const wl=wrap(n||"—",38);wl.slice(0,2).forEach((l,i)=>txt(g,cx+226,cyy+21.8+i*3,i===1&&wl.length>2?(a=>{while(a.length>1&&wE(a.join(""))>36.3)a.pop();return a.join("")+"…"})(Array.from(l)):l,2.1))}
+ svg.setAttribute("role","img");svg.setAttribute("aria-label",desc())}
+// ---------- disegno a mano (canvas sopra il foglio; tratti in coordinate 0..1)
+const pen=$("pen"),ctx=pen.getContext("2d");
+function fitPen(){const r=$("stage").getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));if(pen.width!==w||pen.height!==h){pen.width=w;pen.height=h}redrawPen()}
+function redrawPen(){try{ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,pen.width,pen.height);ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle=NAVY;ctx.lineWidth=Math.max(1.5,pen.width/500);strokes.concat(cur?[cur]:[]).forEach(s=>{ctx.beginPath();s.forEach((q,i)=>i?ctx.lineTo(q[0]*pen.width,q[1]*pen.height):ctx.moveTo(q[0]*pen.width,q[1]*pen.height));ctx.stroke()})}catch(e){}}
+function pos(e){const r=pen.getBoundingClientRect(),c=v=>Math.round(Math.min(1,Math.max(0,v))*1e4)/1e4;return [c((e.clientX-r.left)/(r.width||1)),c((e.clientY-r.top)/(r.height||1))]}
+pen.addEventListener("pointerdown",e=>{if(!penOn||e.button>0)return;if(cur){if(e.pointerId!==curId&&e.isPrimary===false)return;penEnd()}e.preventDefault();try{pen.setPointerCapture(e.pointerId)}catch(_){}curId=e.pointerId;cur=[pos(e)]});
+pen.addEventListener("pointermove",e=>{if(!penOn||!cur||e.pointerId!==curId)return;if(e.pointerType!=="touch"&&e.buttons===0){penEnd();return}e.preventDefault();const q=pos(e),l=cur[cur.length-1];if(Math.abs(q[0]-l[0])+Math.abs(q[1]-l[1])<.002)return;cur.push(q);redrawPen()});
+function penEnd(){if(!cur)return;const c=cur;cur=null;curId=null;if(c.length>1){if(strokes.length>=400)toast(t("t_maxstrokes"));else{snap();strokes.push(c);save();syncUi()}}redrawPen()}
+["pointerup","pointercancel","lostpointercapture"].forEach(n=>pen.addEventListener(n,e=>{if(e.pointerId===curId)penEnd()}));
+function togglePen(){penEnd();penOn=!penOn;$("stage").classList.toggle("pen",penOn);syncUi()}
+function clearStrokes(){penEnd();if(!strokes.length)return;snap();strokes=[];redrawPen();update();toast(t("t_clear"),undo)}
+function strokeSvg(){return strokes.map(s=>'<path d="'+s.map((q,i)=>(i?"L":"M")+(q[0]*297).toFixed(2)+","+(q[1]*210).toFixed(2)).join("")+'" fill="none" stroke="#11427A" stroke-width=".6" stroke-linecap="round" stroke-linejoin="round"/>').join("")}
+function sheetXml(){return new XMLSerializer().serializeToString($("svg")).replace(/<\/svg>\s*$/,strokeSvg()+"</svg>").replace(' id="svg"',"")}
+// ---------- invio, PDF, PNG, link
+const SHEET_CSS="@page{size:A4 landscape;margin:0}html,body{margin:0;padding:0;background:#fff}body>svg{display:block;width:100vw;height:auto;max-height:100vh;margin:0 auto}@media print{html,body{overflow:hidden;width:297mm;height:209.9mm}body>svg{width:297mm;height:209.9mm;max-height:none}}";
+function fileBase(){const ref=$("f_ref").value.trim().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40),d=new Date(),z=n=>String(n).padStart(2,"0");return "UTR_maschio_"+({npt:"NPT_",g:"G_",unc:"UNC_",unf:"UNF_",rc:"Rc_"}[TH(STD().th).fam]||"")+TH(STD().th).n.replace(/\//g,STD().th>=50&&STD().th<80?"_":"-")+(ref?"_"+ref:"")+"_"+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())}
+function printSheet(){try{ensureCode();const w=window.open("","_blank");if(!w){window.print();return}w.document.open();w.document.write(`<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(fileBase())}</title><style>${SHEET_CSS}</style></head><body>${sheetXml()}</body></html>`);w.document.close();w.focus();setTimeout(()=>{try{w.print()}catch(e){}},350)}catch(e){fail(e)}}
+function render(){return new Promise((res,rej)=>{try{const W=2970,H=2100,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);const xml=sheetXml().replace("<svg ",'<svg width="2970" height="2100" '),img=new Image(),url=URL.createObjectURL(new Blob([xml],{type:"image/svg+xml;charset=utf-8"}));img.onload=()=>{try{x.drawImage(img,0,0,W,H);URL.revokeObjectURL(url);c.toBlob(b=>b?res(b):rej(new Error("blob")),"image/png")}catch(e){rej(e)}};img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("img"))};img.src=url}catch(e){rej(e)}})}
+async function savePng(){try{ensureCode();const b=await render(),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=fileBase()+".png";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}catch(e){toast(t("t_pngerr"))}}
+function summary(short){const L=[],R=rows(),F=FV,sel=id=>{const e=$(id),o=e.options[e.selectedIndex];return t(id)+": "+(o?o.textContent:"")},who=[F("f_name"),F("f_company"),F("f_email"),F("f_phone")].filter(Boolean).join(" · ");
+ L.push(t("m_intro"),"",t("m_code")+": "+reqCode);if(who)L.push(who);L.push("",desc(),"("+t("m_from")+": "+stdLabel(STD(),stdIdx)+")","");
+ if(short===2)L.push(t(R.some(r=>r.k!=="TH"&&!r.calc&&!r.yn&&!r.same)?"m_only":"m_none"));R.forEach(r=>{if(r.k==="TH"||r.yn||(short&&r.calc)||(short===2&&r.same))return;L.push((r.sym+"  ").slice(0,4)+r.desc+": "+(r.calc?"("+wu(r.k,r.you)+")":wu(r.k,r.you))+(!short&&!r.same&&!r.calc&&!r.sn?"  ["+t("m_from")+" "+wu(r.k,r.std)+"]":""))});
+ L.push("");Object.keys(SELS).forEach(id=>{if(short===2&&$(id).value===SELS[id][0][0])return;L.push(sel(id))});L.push("");
+ [["f_material"],["f_qty"],["f_date"],["f_app"],["f_tol"],["f_coat"],["f_ref"],["f_note"]].forEach(([k])=>{if(F(k))L.push(t(k)+": "+(k==="f_date"?dloc(F(k)):F(k)))});
+ const w=warns();if(w.length){L.push("",t("m_warn"));w.forEach(x=>L.push("- "+x.x))}
+ L.push("",t("m_att"));return L.join("\n")}
+const subject=()=>t("m_subj")+thLabel(STD().th)+($("f_ref").value.trim()?" · "+$("f_ref").value.trim():"")+" · "+reqCode;
+const encS=x=>{try{return encodeURIComponent(x)}catch(e){return encodeURIComponent(String(x).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g,m=>m.length>1?m:""))}};
+function mailUrl(){ensureCode();const base="mailto:info@utr.it?subject="+encS(subject())+"&body=",len=b=>(base+encS(b)).length,lk="\n\n"+t("m_link")+"\n"+link(true);let body=summary()+lk,cut=false,nl=false;if(len(body)>1950)body=summary(1)+lk;if(len(body)>1950)body=summary(2)+lk;if(len(body)>1950){nl=true;body=summary()}if(len(body)>1950)body=summary(1);if(len(body)>1950)body=summary(2);while(len(body)>1950&&body.length>200){body=Array.from(body).slice(0,-12).join("")+"…";cut=true}mailCut=cut?1:nl?2:0;return base+encS(body)}
+function openMail(){try{location.href=mailUrl();if(mailCut)toast(t(mailCut===2?"t_mailnolink":"t_mailcut"))}catch(e){fail(e)}}
+async function clip(s){try{await navigator.clipboard.writeText(s);return true}catch(e){try{const i=document.createElement("textarea");i.value=s;i.style.position="fixed";i.style.opacity="0";document.body.appendChild(i);i.select();const ok=document.execCommand("copy");i.remove();return ok}catch(_){return false}}}
+async function copyText(){ensureCode();const ok=await clip("info@utr.it\n"+subject()+"\n\n"+summary()+"\n\n"+t("m_link")+"\n"+link(true));if(ok){$("sd-copy").textContent=t("sd_copied");setTimeout(()=>{$("sd-copy").textContent=t("sd_copy")},2000)}else toast(t("t_copyfail"))}
+async function copyLink(){ensureCode();let l=link(),lite=false;if(l.length>8000){l=link(2);lite=true}const ok=await clip(l);if(ok){if(lite)toast(t("t_linklite"));$("b-copy").textContent=t("copied");setTimeout(()=>{$("b-copy").textContent=t("copy")},2000)}else toast(t("t_copyfail"))}
+function dlgOn(id,on){const d=$(id);d.classList.toggle("on",!!on)}
+function showSend(){ensureCode();const w=warns().filter(x=>x.hard),miss=[["f_email"],["f_qty"],["f_material"]].filter(([k])=>!$(k).value.trim()).map(([k])=>t(k)),e=$("sd-chk");e.classList.toggle("ok",!w.length);e.innerHTML=(w.length?esc(t("sd_warn"))+"<br>"+w.map(x=>"· "+esc(x.x)).join("<br>"):esc(t("sd_ok")))+(miss.length?"<br>"+esc(t("sd_miss",{l:miss.join(", ")})):"");dlgOn("dlg",1)}
+function hideSend(){dlgOn("dlg",0)}
+function showTut(){dlgOn("tut",1)}
+function hideTut(){dlgOn("tut",0);try{localStorage.setItem(KEY+"-tut","1")}catch(e){}}
+// ---------- I MIEI DISEGNI
+function mineGet(){try{const a=JSON.parse(localStorage.getItem(MINE)||"[]");return Array.isArray(a)?a.filter(d=>d&&typeof d.id==="string"&&typeof d.n==="string"&&d.d&&typeof d.d==="object"):[]}catch(e){return []}}
+function mineSet(a){try{localStorage.setItem(MINE,JSON.stringify(a));mineN=a.length;return true}catch(e){toast(t("mn_full"));return false}}
+function mineName(){const r=$("f_ref").value.trim();return ((r?r+" · ":"")+thLabel(STD().th)+" L1 "+fq("L1",P.L1)+" Ø"+fq("D2",P.D2)+" Z"+P.Z).slice(0,60)}
+function mineList(){const a=mineGet(),ul=$("mn-list");ul.textContent="";if(!a.length){const p=document.createElement("p");p.className="mn-empty";p.textContent=t("mn_empty");ul.appendChild(p)}
+ a.forEach(d=>{const li=document.createElement("li"),dv=document.createElement("div"),b=document.createElement("b"),p=document.createElement("p");b.textContent=d.n;p.textContent=new Date(d.ts||Date.now()).toLocaleString(loc());dv.appendChild(b);dv.appendChild(p);li.appendChild(dv);[["mn_open",()=>mineOpen(d.id),"b pri"],["mn_del",()=>mineDel(d.id),"b"]].forEach(([k,fn,c])=>{const bt=document.createElement("button");bt.className=c;bt.textContent=t(k);bt.onclick=fn;li.appendChild(bt)});ul.appendChild(li)});syncUi()}
+function showMine(){$("mn-name").value=mineName();mineList();dlgOn("mine",1)}
+function hideMine(){dlgOn("mine",0)}
+function mineSave(){const n=($("mn-name").value.trim()||mineName()).slice(0,60),a0=mineGet(),a=a0.filter(d=>d.n.toLowerCase()!==n.toLowerCase());if(a.length<a0.length&&!confirm(t("mn_over_q",{n})))return;if(a.length===a0.length&&a.length>=60){const i=a.map(d=>!!d.auto).lastIndexOf(true);if(i<0){toast(t("mn_max"));return}a.splice(i,1)}{const st=state();st.rc="";PERS.forEach(k=>delete st.f[k]);a.unshift({id:"m"+Date.now().toString(36)+Math.floor(Math.random()*1e4),n,ts:Date.now(),d:st})}if(mineSet(a)){mineList();toast(t("mn_saved"))}}
+function mineDel(id){const a=mineGet(),i=a.findIndex(d=>d.id===id);if(i<0||!confirm(t("mn_del_q",{n:a[i].n})))return;a.splice(i,1);mineSet(a);mineList()}
+function mineOpen(id){penEnd();const d=mineGet().find(x=>x.id===id);if(!d)return;try{snap("",1);const dd=JSON.parse(JSON.stringify(d.d));if(dd.f&&typeof dd.f==="object")PERS.forEach(k=>delete dd.f[k]);apply(dd);buildStd();buildParams();update();redrawPen();hideMine();toast(t("mn_opened"),undo)}catch(e){fail(e)}}
+// ---------- avvio
+window.addEventListener("error",e=>{if(e.error)fail(e.error)});window.addEventListener("unhandledrejection",e=>{fail(e.reason)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("tut").classList.contains("on"))hideTut();["dlg","mine"].forEach(id=>dlgOn(id,0))}else if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&(e.key||"").toLowerCase()==="z"&&!(a=>{const g=a.tagName||"";return g==="TEXTAREA"||g==="SELECT"||(g==="INPUT"&&a.type!=="range")})(document.activeElement||{})){e.preventDefault();undo()}});
+FIELDS.forEach(k=>{$(k).addEventListener("input",()=>{try{draw();save();noteCnt()}catch(e){fail(e)}});$(k).addEventListener("change",()=>update())});
+window.addEventListener("resize",fitPen);
+window.addEventListener("hashchange",()=>{try{if(/[#&]d=/.test(location.hash))location.reload()}catch(e){}});
+window.addEventListener("beforeprint",()=>{try{if($("ink"))return;const g=el("g",{id:"ink"});g.innerHTML=strokeSvg();$("svg").appendChild(g)}catch(e){}});window.addEventListener("afterprint",()=>{try{const g=$("ink");if(g)g.remove()}catch(e){}});
+(function boot(){let via=false;try{buildSel();P=stdP(0);let prev=null;try{prev=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}via=fromHash();const ok=via||load();if(!ok)P=stdP(0);if(via&&prev&&typeof prev==="object"&&prev.P&&typeof prev.P==="object"){let keep=true;try{if(prev.f&&typeof prev.f==="object"&&prev.rc&&prev.rc===reqCode)FIELDS.forEach(k=>{if(!$(k).value&&typeof prev.f[k]==="string")$(k).value=prev.f[k].slice(0,$(k).maxLength>0?$(k).maxLength:600)});const j=STDS.findIndex(s=>sidOf(s)===prev.sid),ns=!(Array.isArray(prev.strokes)&&prev.strokes.length),c=state(),pf=prev.f&&typeof prev.f==="object"?prev.f:{},np=k=>PERS.indexOf(k)<0,empty=j>=0&&ns&&prev.tool!=="elica"&&Object.keys(SELS).every(id=>!prev.s||prev.s[id]==null||prev.s[id]===SELS[id][0][0])&&PAR.every(([k])=>Math.abs(prev.P[k]-STDS[j][k])<1e-6)&&FIELDS.every(k=>!np(k)||!pf[k]),same=ns&&!c.strokes.length&&JSON.stringify([prev.sid,prev.tool,prev.P,prev.s])===JSON.stringify([c.sid,c.tool,c.P,c.s])&&FIELDS.every(k=>!np(k)||(pf[k]||"")===(c.f[k]||""));keep=!(empty||same);if(keep){const p2=JSON.parse(JSON.stringify(prev));p2.rc="";if(p2.f&&typeof p2.f==="object")PERS.forEach(k=>delete p2.f[k]);const a=mineGet(),au=a.filter(d=>d.auto),mi=a.filter(d=>!d.auto);mineSet([{id:"m"+Date.now().toString(36)+"b",n:(lang==="it"?"Bozza prima del link":"Draft before link")+" · "+new Date().toLocaleString(loc()),ts:Date.now(),auto:1,d:p2},...au].slice(0,Math.max(0,Math.min(3,60-mi.length))).concat(mi))}}catch(e){}if(prev.f&&typeof prev.f==="object")PERS.forEach(k=>{if(typeof prev.f[k]==="string"&&prev.f[k])$(k).value=prev.f[k].slice(0,200)});if(keep){prev.ff=1;hist.push(JSON.stringify(prev))}else via=false}else via=false;sanitize()}catch(e){via=false;tool="dritto";stdIdx=0;P=stdP(0)}
+ $("ver").textContent="UTR Sketch Maschi v"+VERSION;$("ver-top").textContent="MASCHI";booted=true;setLang(lang);fitPen();if(via)setTimeout(()=>toast(t("t_fromlink"),undo),500);
+ try{if(!localStorage.getItem(KEY+"-tut"))showTut()}catch(e){}})();
+</script>
+</body>
+</html>
