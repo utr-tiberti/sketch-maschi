@@ -21,7 +21,7 @@ body{line-height:1.35}
 .top h1{font-size:14px;font-weight:800;margin:0;line-height:1.1}
 .mini-x{position:absolute;top:-10px;right:-10px;width:28px;height:28px;border-radius:50%;border:1px solid var(--navy);background:#fff;color:var(--navy);font-size:17px;font-weight:700;line-height:1;padding:0;cursor:pointer}   /* anteprima chiudibile (collaudo telefono 31 ott 2026) */
 .p.calc.ed .num{background:#fff;outline:1px solid var(--navy)}.p.calc.ed .num input{color:var(--ink,#0A0A0A)}
-.top .vt{font-style:normal;font-weight:700;font-size:10px;letter-spacing:.04em;color:#fff;background:var(--navy);padding:2px 5px;margin-left:4px;vertical-align:2px;white-space:nowrap}   /* versione sempre visibile in alto (richiesta utente 31 ott 2026) */
+.top .vt{font-style:normal;font-weight:700;font-size:10px;letter-spacing:.04em;color:#fff;background:var(--navy);padding:2px 5px;margin-left:4px;vertical-align:2px;white-space:nowrap}   /* versione sempre visibile in alto (richiesta utente 31 ott 2026) */@media (max-width:480px){.top{gap:8px;padding:12px 10px}.top .bar{display:none}.top .vt{margin-left:0}.top .lang button{padding:7px 7px}}   /* maschi: in alto c'è anche la versione, sul telefono la testata si stringe */
 .top h1 span{display:block;font-weight:500;font-size:11px;color:var(--mid);letter-spacing:.06em;margin-top:2px}
 .top .lang{margin-left:auto;display:flex;gap:4px}
 .top .lang button{font-weight:700;font-size:12px;line-height:1;letter-spacing:.08em;padding:7px 9px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
@@ -323,7 +323,7 @@ button,input,select,textarea{font-family:inherit}
 
 <script>
 "use strict";
-const VERSION="0.7.8 · 2026-12-03";
+const VERSION="0.7.9 · 2026-12-03";
 // ---------- testi
 const TX={
 it:{sub:"IL VOSTRO SPECIALE, IL NOSTRO STANDARD.",claim1:"IL VOSTRO MASCHIO SPECIALE,",claim2:"IL NOSTRO STANDARD.",
@@ -728,7 +728,7 @@ window.addEventListener("resize",stickFit);window.addEventListener("orientationc
 window.addEventListener("hashchange",()=>{try{if(/[#&]d=/.test(location.hash))location.reload()}catch(e){}});
 window.addEventListener("beforeprint",()=>{try{if($("ink"))return;const g=el("g",{id:"ink"});g.innerHTML=strokeSvg();$("svg").appendChild(g)}catch(e){}});window.addEventListener("afterprint",()=>{try{const g=$("ink");if(g)g.remove()}catch(e){}});
 (function boot(){let via=false;try{buildSel();P=stdP(0);let prev=null;try{prev=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}via=fromHash();const ok=via||load();if(!ok)P=stdP(0);if(via&&prev&&typeof prev==="object"&&prev.P&&typeof prev.P==="object"){let keep=true;try{if(prev.f&&typeof prev.f==="object"&&prev.rc&&prev.rc===reqCode)FIELDS.forEach(k=>{if(!$(k).value&&typeof prev.f[k]==="string")$(k).value=prev.f[k].slice(0,$(k).maxLength>0?$(k).maxLength:600)});const j=STDS.findIndex(s=>sidOf(s)===prev.sid),ns=!(Array.isArray(prev.strokes)&&prev.strokes.length),c=state(),pf=prev.f&&typeof prev.f==="object"?prev.f:{},np=k=>PERS.indexOf(k)<0,empty=j>=0&&ns&&prev.tool!=="elica"&&Object.keys(SELS).every(id=>!prev.s||prev.s[id]==null||prev.s[id]===SELS[id][0][0])&&PAR.every(([k])=>Math.abs(prev.P[k]-STDS[j][k])<1e-6)&&FIELDS.every(k=>!np(k)||!pf[k]),same=ns&&!c.strokes.length&&JSON.stringify([prev.sid,prev.tool,prev.P,prev.s])===JSON.stringify([c.sid,c.tool,c.P,c.s])&&FIELDS.every(k=>!np(k)||(pf[k]||"")===(c.f[k]||""));keep=!(empty||same);if(keep){const p2=JSON.parse(JSON.stringify(prev));p2.rc="";if(p2.f&&typeof p2.f==="object")PERS.forEach(k=>delete p2.f[k]);const a=mineGet(),au=a.filter(d=>d.auto),mi=a.filter(d=>!d.auto);mineSet([{id:"m"+Date.now().toString(36)+"b",n:(lang==="it"?"Bozza prima del link":"Draft before link")+" · "+new Date().toLocaleString(loc()),ts:Date.now(),auto:1,d:p2},...au].slice(0,Math.max(0,Math.min(3,60-mi.length))).concat(mi))}}catch(e){}if(prev.f&&typeof prev.f==="object")PERS.forEach(k=>{if(typeof prev.f[k]==="string"&&prev.f[k])$(k).value=prev.f[k].slice(0,200)});if(keep){prev.ff=1;hist.push(JSON.stringify(prev))}else via=false}else via=false;sanitize()}catch(e){via=false;tool="dritto";stdIdx=0;P=stdP(0)}
- $("ver").textContent="UTR Sketch Maschi v"+VERSION;$("ver-top").textContent="MASCHI";booted=true;setLang(lang);fitPen();if(via)setTimeout(()=>toast(t("t_fromlink"),undo),500);
+ $("ver").textContent="UTR Sketch Maschi v"+VERSION;$("ver-top").textContent="MASCHI · v"+VERSION.split(" ")[0];$("ver-top").title="UTR Sketch Maschi v"+VERSION;booted=true;setLang(lang);fitPen();if(via)setTimeout(()=>toast(t("t_fromlink"),undo),500);
  try{if(!localStorage.getItem(KEY+"-tut"))showTut()}catch(e){}})();
 </script>
 </body>
