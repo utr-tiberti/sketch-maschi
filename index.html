@@ -326,7 +326,7 @@ button,input,select,textarea{font-family:inherit}
 
 <script>
 "use strict";
-const VERSION="0.7.15 · 2026-12-03";
+const VERSION="0.7.16 · 2026-12-03";
 // ---------- testi
 const TX={
 it:{sub:"IL VOSTRO SPECIALE, IL NOSTRO STANDARD.",claim1:"IL VOSTRO SPECIALE,",claim2:"IL NOSTRO STANDARD.",
@@ -516,7 +516,7 @@ function stdP(i){const s=STDS[i]||STDS[0],o={};PAR.forEach(([k])=>o[k]=s[k]);ret
 function sanitize(){const s=STD();PAR.forEach(([k,mn,mx])=>{let v=parseFloat(String(P[k]).replace(",","."));if(!isFinite(v))v=s[k];v=Math.min(mx,Math.max(mn,v));v=k==="Z"?Math.round(v):Math.round(v*1000)/1000;P[k]=v})}
 function rows(){const v=valsD(P),sp=stdP(stdIdx),s=valsD(sp),nk=p=>p.L3>p.L2+.05;return ORDER.filter(vis).map(k=>{const yn=k==="D3"&&!nk(P),sn=k==="D3"&&!nk(sp);return {k,sym:sym(k),desc:dlab(k),std:s[k],you:v[k],calc:CALC.indexOf(k)>=0,yn,sn,same:k==="TH"||(yn&&sn)||(yn===sn&&Math.abs(s[k]-v[k])<1e-6)}})}
 const stdLabel=(s,i)=>thLabel(s.th)+" · "+t(s.src==="utr"?"std_utr":"std_ansi")+" · L1 "+fq("L1",s.L1)+" · Ø"+fq("D2",s.D2)+" · □"+fq("Q",s.Q)+" · Z"+s.Z;
-const LH=()=>$("f_hand").value==="lh",dTool=()=>t(tool==="elica"&&LH()?"d_elical":"d_"+tool),desc=()=>t("d_tap")+" "+thLabel(STD().th)+(LH()?" LH":"")+" · "+dTool()+(tool==="elica"?" "+fmt(P.AE)+"°":"")+" · Z"+P.Z;
+const LH=()=>$("f_hand").value==="lh",dTool=()=>t("d_"+tool),desc=()=>t("d_tap")+" "+thLabel(STD().th)+(LH()?" LH":"")+" · "+dTool()+(tool==="elica"?" "+fmt(P.AE)+"°":"")+" · Z"+P.Z;
 // ---------- avvisi: [testo, bloccante]
 function warns(){const w=[],v=vals(P),S=STD(),h=TH(S.th),u=x=>wu("L1",x),W=(k,o,hard)=>w.push({k,x:t(k,o),hard:!!hard});
  const drv=sq()?P.LQ:0,minS=Math.max(10,drv+5),neck=P.L3>P.L2+.05;let short=false;
@@ -639,7 +639,7 @@ function drawPart(g,G,X,Y,sc,ghostMode){const pts=profile(G);let d="";pts.forEac
  line(g,X(G.xC),Y(G.rM(G.xC)),X(G.xC),Y(-G.rM(G.xC)),W2);
  // scanalature
  const Z=Math.max(2,Math.min(10,Math.round(G.v.Z))),gw=.42*2*Math.PI/Z,ro=Math.min(Math.max(2,.9*G.rB),G.xT-G.LQ-1),xE=Math.max(G.LQ+.5,G.xT-Math.max(0,ro)),rE=x=>x>=G.xT-1e-6?G.rM(Math.min(x,G.xC))*(x>G.xC?1-(x-G.xC)/G.LI*(1-G.rTip/G.rM(G.xC)):1):x>=G.xS?(G.neck?G.r3n:G.r2):G.r2;
- if(tool==="elica"&&!drawPart.straight){const k=-hs*Math.tan(Math.max(1,Math.min(60,G.v.AE))*Math.PI/180)/G.rF;
+ if(tool==="elica"&&!drawPart.straight){const k=-Math.tan(Math.max(1,Math.min(60,G.v.AE))*Math.PI/180)/G.rF;
   // dentro le scanalature elicoidali le creste del filetto non si vedono: fascia bianca tra i due bordi
   {const A=Math.acos(.05),nS=Math.ceil((G.L1-G.xT)/.2-1e-9);for(let i=0;i<Z;i++){let T=[],B=[];const fl=()=>{if(T.length>1)g.appendChild(el("path",{d:"M"+T.concat(B.reverse()).join("L")+"Z",fill:"#fff",stroke:"none"}));T=[];B=[]};for(let q=0;q<=nS;q++){const x=Math.max(G.xT,G.L1-q*.2),t0=.5+i*2*Math.PI/Z+k*(G.L1-x),a=Math.atan2(Math.sin(t0),Math.cos(t0)),r=Math.min(rE(x),rSh(x));let lo=Math.max(a,-A),hi=Math.min(a+gw,A);if(hi<=lo){lo=Math.max(a-2*Math.PI,-A);hi=Math.min(a+gw-2*Math.PI,A)}if(hi>lo){T.push(X(x).toFixed(2)+","+Y(lo<=-A+1e-9?r:-r*.98*Math.sin(lo)).toFixed(2));B.push(X(x).toFixed(2)+","+Y(hi>=A-1e-9?-r:-r*.98*Math.sin(hi)).toFixed(2))}else fl()}fl()}}
   for(let i=0;i<Z;i++)[0,gw].forEach((off,e)=>{let dd="",on=false;for(let x=G.L1;x>=xE;x-=.2){const th=.5+i*2*Math.PI/Z+off+k*(G.L1-x),fade=x<G.xT?Math.max(0,(x-xE)/(G.xT-xE||1)):1,r=(x>=G.xT?Math.min(rE(x),rSh(x)):Math.min(rE(x),G.rB-bcF))*.98;if(Math.cos(th)>.05&&fade>0&&!(x<G.xT&&(G.neck?G.r3n:G.r2)<G.rB-bcF-.01)){dd+=(on?"L":"M")+X(x).toFixed(2)+","+Y(-r*Math.sin(th)*(x<G.xT?(.5+.5*fade):1)).toFixed(2);on=true}else on=false}if(dd)g.appendChild(el("path",{d:dd,fill:"none",stroke:INK,"stroke-width":e?W2:.28,"stroke-linecap":"round"}))});
